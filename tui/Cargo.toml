@@ -1,0 +1,16 @@
+[package]
+name = "mkcalc"
+description = "A calculadora dentro do terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+comum = { path = "../comum" }
+ratatui = "0.30"
+
+[lints]
+workspace = true

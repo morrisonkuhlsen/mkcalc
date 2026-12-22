@@ -5,6 +5,15 @@
 
 use std::fmt;
 
+/// O que acontece quando a tecla de função é apertada.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Acao {
+    /// Passa a ser a conta do modo e fica acesa.
+    Escolhe,
+    /// Escreve este texto no campo ativo. Apagar logo depois tira o texto inteiro.
+    Insere(&'static str),
+}
+
 /// Tecla de função de um modo.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tecla {
@@ -14,6 +23,16 @@ pub struct Tecla {
     pub rotulo: &'static str,
     /// Nome por extenso, para dica e leitor de tela.
     pub nome: &'static str,
+    pub acao: Acao,
+}
+
+/// O que cabe num campo. Decide o que o teclado aceita.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TipoCampo {
+    /// Um número com vírgula decimal e sinal.
+    Numero,
+    /// Texto livre: aceita operadores e letras.
+    Texto,
 }
 
 /// Campo que o usuário preenche.
@@ -22,6 +41,7 @@ pub struct Campo {
     pub id: String,
     pub rotulo: String,
     pub padrao: String,
+    pub tipo: TipoCampo,
 }
 
 /// O que a interface entrega para o cálculo.
@@ -32,14 +52,17 @@ pub struct Entrada {
     pub campos: Vec<(String, String)>,
     /// Texto da lista, nos modos que têm lista.
     pub lista: String,
+    /// Último resultado guardado com `=`. `None` quando ainda não há um.
+    pub ans: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Resultado {
     /// `texto` é o que aparece no visor; `valor` alimenta MS e Ans.
+    /// `valor` é `None` quando o número exato não cabe em `f64`, como 1000!.
     Numero {
         texto: String,
-        valor: f64,
+        valor: Option<f64>,
     },
     Intervalo {
         de: f64,
@@ -111,5 +134,40 @@ pub trait Modo {
 /// Modos disponíveis, na ordem do menu. Cada fase acrescenta os seus aqui.
 #[must_use]
 pub fn modos() -> Vec<Box<dyn Modo>> {
-    Vec::new()
+    vec![
+        Box::new(crate::modos::contagem::Contagem),
+        Box::new(crate::modos::expressao::Expressao),
+    ]
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    use std::collections::HashSet;
+
+    /// Todo modo abre com um resultado, e os ids não se repetem.
+    #[test]
+    fn modos_abrem_com_os_padroes() {
+        let modos = modos();
+        let titulos: Vec<_> = modos.iter().map(|m| m.titulo()).collect();
+        assert_eq!(titulos, ["Contagem", "Expressão"]);
+        assert_eq!(
+            modos.iter().map(|m| m.id()).collect::<HashSet<_>>().len(),
+            modos.len()
+        );
+        for modo in &modos {
+            let ids: HashSet<_> = modo.teclas().iter().map(|t| t.id).collect();
+            assert_eq!(ids.len(), modo.teclas().len(), "{}", modo.id());
+            for tecla in modo.teclas() {
+                let campos = modo.campos(tecla.id);
+                let entrada = Entrada {
+                    tecla: tecla.id.to_owned(),
+                    campos: campos.into_iter().map(|c| (c.id, c.padrao)).collect(),
+                    ..Entrada::default()
+                };
+                let saida = modo.calcular(&entrada);
+                assert!(saida.is_ok(), "{} {}: {saida:?}", modo.id(), tecla.id);
+            }
+        }
+    }
 }

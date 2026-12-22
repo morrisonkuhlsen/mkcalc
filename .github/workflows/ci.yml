@@ -14,4 +14,4 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: cargo test -p nucleo && cargo build --release -p app
+      - run: cargo test -p nucleo -p comum -p mkcalc && cargo build --release -p app -p mkcalc

@@ -4,9 +4,12 @@ description = "Janela da calculadora"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 nucleo = { path = "../nucleo" }
+comum = { path = "../comum" }
 eframe = "0.38"
 
 [lints]

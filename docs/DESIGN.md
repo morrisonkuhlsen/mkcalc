@@ -6,21 +6,28 @@ Veja `docs/telas/*.png` antes de mexer na tela. A organização lembra a calcula
 Janela de 800×800, ou 400×800 com o painel fechado. De cima para baixo, na coluna de 400:
 1. Barra: menu ☰, nome do modo, memória, tema, painel.
 2. Visor à direita: linha pequena com a conta e resultado grande, que encolhe para caber.
-3. Campos do modo: até 5 em uma linha, 6 ou mais em duas. O campo ativo tem barra de 3 px na cor de destaque.
-4. Teclas de função: 5 por linha, 44 de altura.
-5. Teclado: 5×4, 56 de altura, `=` ocupa duas colunas. Nos modos com lista, `=` vira `Incluir`.
+3. Campos do modo: até 5 em uma linha, 6 ou mais em duas. Sem caixa: só uma linha embaixo, de 2 px na cor de destaque no campo ativo.
+4. Teclas de função: 5 por linha, 44 de altura. A escolhida fica na cor de destaque, com um traço curto embaixo.
+5. Teclado: 5×4, 56 de altura, sem fundo e sem divisória; só o `=` é cheio, `=` ocupa duas colunas. Nos modos com lista, `=` vira `Incluir`.
 
 Painel de 400: Gráfico, Passo a passo, e Histórico ou Valores. Sem gráfico, a aba some.
 O menu cobre a coluna e lista os nove modos com uma linha de descrição.
+
+## Estilo
+Minimalista, a pedido do Dante depois de ver a primeira janela; onde as telas em `docs/telas/` diferem disto, vale isto.
+- Uma superfície só: tecla, campo e item de menu não têm fundo, que aparece apenas sob o ponteiro.
+- O que não é resultado nem número fica na cor de texto secundário.
+- Peso normal no resultado e nos números; o negrito fica para o `=` e a função escolhida.
+- Conteúdo alinhado à margem de 20; a separação vem do espaço, não de linha.
+- Logo da MorrisonKühlsen no canto de cima do visor.
 
 ## Cores
 
 | Uso | Claro | Escuro |
 |---|---|---|
 | fundo | #eff1f5 | #1e1e2e |
-| fundo do teclado | #ccd0da | #11111b |
-| tecla | #e1e5ec | #313244 |
-| tecla de número | #f8f9fb | #45475a |
+| fundo de dica | #e1e5ec | #313244 |
+| linha fina | #ccd0da | #313244 |
 | texto | #303446 | #cdd6f4 |
 | texto secundário | #5c5f77 | #a6adc8 |
 | destaque | #b84a00 | #fab387 |
@@ -31,7 +38,7 @@ O menu cobre a coluna e lista os nove modos com uma linha de descrição.
 Uma cor de destaque só: tecla ativa, `=`, região do evento, reta e média.
 
 ## Letra
-JetBrains Mono (licença OFL) embutida no executável, 400, 500 e 700, com o arquivo da licença junto. Resultado 44, tecla de número 24, função 14, apoio 13.
+JetBrains Mono (licença OFL) embutida no executável, 400, 500 e 700, com o arquivo da licença junto. Resultado 48, tecla de número 22, campo 18, função 14, apoio 13.
 Confira na tela os símbolos `Φ χ² ⁻¹ ᵀ ₁ ŷ ⌫ →`; o que faltar na fonte vira desenho ou outro rótulo.
 
 ## Comportamento
