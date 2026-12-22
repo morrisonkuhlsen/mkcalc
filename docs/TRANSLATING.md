@@ -49,7 +49,7 @@ text. Please comment on the issue before starting, so two people do not do the s
 | There are two decimal points in the same number: remove one | Há duas vírgulas no mesmo número: para separar valores, use ; | |
 | There is a decimal point with no number: write it as 0.5 | Há uma vírgula sem número: escreva como 0,5 | |
 | There is an invisible character in the expression: delete it and type again | Há um caractere invisível na expressão: apague e digite de novo | |
-| “{palavra}” does not exist here: use √, ln, exp, Φ, C, A, CR, π, e or Ans | “{palavra}” não existe aqui: use √, ln, exp, Φ, C, A, CR, π, e ou Ans | |
+| “{palavra}” does not exist here: use √ (sqrt), ln, exp, Φ (phi), C, A or P, CR, π (pi), e or Ans | “{palavra}” não existe aqui: use √ (sqrt), ln, exp, Φ (phi), C, A, CR, π (pi), e ou Ans | |
 | The symbol “{c}” is not used here: replace or delete it | O símbolo “{c}” não é usado aqui: troque ou apague | |
 | The expression is longer than {MAIOR_TEXTO} characters: split it into parts | A expressão passou de {MAIOR_TEXTO} caracteres: divida a conta em partes | |
 | Type an expression | Digite uma expressão | |
@@ -103,6 +103,12 @@ text. Please comment on the issue before starting, so two people do not do the s
 | The field “{campo}” takes a number, like 2.5 | O campo “{campo}” pede um número, como 2,5 | |
 | The number in the field “{campo}” is too large | O número no campo “{campo}” é grande demais | |
 | Factorial | Fatorial | |
+| Factorial down to a number | Fatorial até um número | |
+| down to | até | |
+| “down to” is greater than n: swap the two values | “até” é maior que n: troque os dois valores | |
+| Multiply from n down to the chosen number | Multiplique de n até o número escolhido | |
+| It is the factorial without the smaller factors | É o fatorial sem os fatores menores | |
+| The last factor must be between 1 and n | O último fator precisa estar entre 1 e n | |
 | Arrangement (k-permutation) | Arranjo | |
 | Combination | Combinação | |
 | Combination with repetition | Combinação com repetição | |
@@ -173,6 +179,10 @@ text. Please comment on the issue before starting, so two people do not do the s
 | modes | modos | |
 | history | histórico | |
 | quit | sai | |
+| copy | copia | |
+| Result copied. F8 again copies it with the expression | Resultado copiado. F8 de novo copia com a conta | |
+| Expression and result copied | Conta e resultado copiados | |
+| Result | Resultado | |
 | theme | tema | |
 | field | campo | |
 | clear | limpa | |

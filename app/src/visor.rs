@@ -19,13 +19,15 @@ enum Miolo {
     Matriz(Vec<Vec<Arc<Galley>>>, egui::Vec2),
 }
 
-pub fn mostra(ui: &Ui, q: &Quadro, estado: &Estado, rect: Rect) {
+/// `aviso` toma o lugar da linha da conta por um instante.
+pub fn mostra(ui: &Ui, q: &Quadro, estado: &Estado, rect: Rect, aviso: Option<&str>) {
     let c = q.cores;
     let area = rect.shrink2(vec2(tema::MARGEM_TEXTO, 0.0));
     let (linha, cor_linha, dito) = match estado.resultado() {
         Ok(s) => (s.linha.as_str(), c.secundario, em_texto(&s.resultado)),
         Err(e) => (e.0.as_str(), c.erro, String::new()),
     };
+    let (linha, cor_linha) = aviso.map_or((linha, cor_linha), |a| (a, c.destaque));
     let miolo = match estado.resultado() {
         Ok(saida) => match &saida.resultado {
             Resultado::Matriz(linhas) => matriz(ui, q, linhas, area.width()),

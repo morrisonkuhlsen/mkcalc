@@ -18,6 +18,7 @@ pub fn numerico(_funcao: &str, _args: &[f64]) -> Option<Result<Vec<f64>, Erro>> 
 pub fn exato(funcao: &str, args: &[u32]) -> Option<Result<String, Erro>> {
     let valor = match (funcao, args) {
         ("fat", &[n]) => combinatoria::fatorial(n),
+        ("ate", &[n, ultimo]) => combinatoria::fatorial_ate(n, ultimo),
         ("arr", &[n, k]) => combinatoria::arranjo(n, k),
         ("comb", &[n, k]) => combinatoria::combinacao(n, k),
         ("rep", &[n, k]) => combinatoria::combinacao_repeticao(n, k),

@@ -8,7 +8,7 @@
 
 use nucleo::combinatoria::{
     arranjo, catalan, circular, combinacao, combinacao_repeticao, desarranjo, fatorial,
-    permutacao_repeticao, potencia, stirling2,
+    fatorial_ate, permutacao_repeticao, potencia, stirling2,
 };
 use nucleo::expressao::resolver;
 use nucleo::inteiro::Inteiro;
@@ -153,6 +153,26 @@ fn arranjo_e_combinacao_vezes_fatorial() {
             "A({n};{k})"
         );
     }
+}
+
+/// n! = (n · … · m) · (m − 1)!
+#[test]
+fn fatorial_ate_completa_o_fatorial() {
+    let mut s = Sorteio(0x9E37_79B9_7F4A_7C15);
+    for _ in 0..500 {
+        let n = 1 + s.ate(999);
+        let m = 1 + s.ate(n - 1);
+        assert_eq!(
+            fatorial_ate(n, m)
+                .unwrap()
+                .produto(&fatorial(m - 1).unwrap()),
+            fatorial(n).unwrap(),
+            "{n} até {m}"
+        );
+        assert!(fatorial_ate(n, n + 1).is_err());
+    }
+    assert!(fatorial_ate(5, 0).is_err());
+    assert!(fatorial_ate(1001, 1000).is_err());
 }
 
 #[test]
@@ -398,7 +418,7 @@ fn visor_esperado(digitos: &str) -> String {
 fn a_tela_mostra_o_numero_exato() {
     let mut s = Sorteio(0x94D0_49BB_1331_11EB);
     for tecla in [
-        "fat", "arr", "comb", "rep", "pot", "circ", "pr", "des", "sti", "cat",
+        "fat", "ate", "arr", "comb", "rep", "pot", "circ", "pr", "des", "sti", "cat",
     ] {
         for rodada in 0..120 {
             let maximo = [6, 30, 200, 333][rodada % 4];

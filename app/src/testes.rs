@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use eframe::egui::epaint::{ClippedShape, Shape, text::MissingGlyphPolicy};
 use eframe::egui::{
-    Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton,
-    Pos2, RawInput, Rect, Role, TouchPhase, Vec2, pos2, vec2,
+    Context, Event, FullOutput, Key, Modifiers, MouseWheelSource, MouseWheelUnit, OutputCommand,
+    PointerButton, Pos2, RawInput, Rect, Role, TouchPhase, Vec2, pos2, vec2,
 };
 use nucleo::modo::{
     Acao, Campo, Entrada, Erro, Modo, Passo, Resultado, Saida, Tecla, TipoCampo, modos,
@@ -612,6 +612,36 @@ fn setas_e_apagar_no_campo() {
     assert_eq!(b.valor(), "");
     b.clica("campo 2: 12");
     assert_eq!(b.app.estado.ativo(), 2);
+}
+
+#[test]
+fn f8_copia_e_avisa() {
+    let mut b = Bancada::nova(nucleo::modo::modos());
+    let copia = |b: &mut Bancada| {
+        let saida = b.quadro(vec![Event::Key {
+            key: Key::F8,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        }]);
+        let copiados = saida.platform_output.commands.iter();
+        let texto = copiados.clone().find_map(|c| match c {
+            OutputCommand::CopyText(t) => Some(t.clone()),
+            _ => None,
+        });
+        let avisou = textos(&saida.shapes)
+            .iter()
+            .any(|(t, ..)| t.contains("copiado"));
+        saida.drop_without_applying_deltas();
+        (texto, avisou)
+    };
+    b.escreve("6");
+    assert_eq!(copia(&mut b), (Some("720".to_owned()), true));
+    assert_eq!(copia(&mut b), (Some("6! = 720".to_owned()), true));
+    b.escreve("0");
+    let (texto, _) = copia(&mut b);
+    assert_eq!(texto, Some(b.visor()));
 }
 
 #[test]

@@ -25,7 +25,7 @@ const fn escolhe(id: &'static str, rotulo: &'static str, nome: &'static str) -> 
     }
 }
 
-const fn teclas(ingles: bool) -> [Tecla; 10] {
+const fn teclas(ingles: bool) -> [Tecla; 11] {
     const fn t(
         ingles: bool,
         id: &'static str,
@@ -38,6 +38,12 @@ const fn teclas(ingles: bool) -> [Tecla; 10] {
     let i = ingles;
     [
         t(i, "fat", ["n!", "n!"], ["Fatorial", "Factorial"]),
+        t(
+            i,
+            "ate",
+            ["n·…·m", "n·…·m"],
+            ["Fatorial até um número", "Factorial down to a number"],
+        ),
         t(
             i,
             "arr",
@@ -90,8 +96,8 @@ const fn teclas(ingles: bool) -> [Tecla; 10] {
     ]
 }
 
-const TECLAS: [Tecla; 10] = teclas(false);
-const TECLAS_INGLES: [Tecla; 10] = teclas(true);
+const TECLAS: [Tecla; 11] = teclas(false);
+const TECLAS_INGLES: [Tecla; 11] = teclas(true);
 
 /// Id, rótulo e valor inicial de cada campo da tecla.
 fn descricao(tecla: &str) -> &'static [(&'static str, &'static str, &'static str)] {
@@ -108,6 +114,10 @@ fn descricao(tecla: &str) -> &'static [(&'static str, &'static str, &'static str
                 ("r2", "repeats b", "3"),
                 ("r3", "repeats c", "1"),
             ],
+        ),
+        "ate" => frase(
+            &[("n", "n", "5"), ("m", "até", "3")],
+            &[("n", "n", "5"), ("m", "down to", "3")],
         ),
         _ => &[("n", "n", "5"), ("k", "k", "2")],
     }
@@ -168,7 +178,7 @@ impl Modo for Contagem {
 /// primeira mensagem para ninguém corrigir duas vezes.
 fn faixa(tecla: &str, campo: &str) -> RangeInclusive<u32> {
     match (tecla, campo) {
-        ("circ", "n") => 1..=1000,
+        ("circ" | "ate", _) => 1..=1000,
         ("sti", "n") => 0..=200,
         _ => 0..=1000,
     }
@@ -287,6 +297,41 @@ fn com_dois(tecla: &str, n: u32, k: u32) -> Result<Conta, Erro> {
         passos,
     };
     Ok(match tecla {
+        "ate" => {
+            if k > n {
+                return Err(Erro(
+                    frase(
+                        "“até” é maior que n: troque os dois valores",
+                        "“down to” is greater than n: swap the two values",
+                    )
+                    .to_owned(),
+                ));
+            }
+            let quantos = n - k + 1;
+            conta(
+                combinatoria::fatorial_ate(n, k)?,
+                fatores(n, quantos),
+                vec![
+                    passo(
+                        frase(
+                            "Multiplique de n até o número escolhido",
+                            "Multiply from n down to the chosen number",
+                        ),
+                        fatores(n, quantos),
+                    ),
+                    passo(
+                        frase(
+                            "É o fatorial sem os fatores menores",
+                            "It is the factorial without the smaller factors",
+                        ),
+                        frase(
+                            format!("{n}! / {}! = A({n}; {quantos})", k - 1),
+                            format!("{n}! / {}! = A({n}, {quantos})", k - 1),
+                        ),
+                    ),
+                ],
+            )
+        }
         "arr" => conta(
             combinatoria::arranjo(n, k)?,
             frase(format!("A({n}; {k})"), format!("A({n}, {k})")),
@@ -542,9 +587,41 @@ mod testes {
     }
 
     #[test]
+    fn fatorial_que_para_antes_do_um() {
+        let saida = calcular("ate", &["60", "55"]).unwrap();
+        assert_eq!(saida.linha, "60 · 59 · 58 · 57 · 56 · 55");
+        assert_eq!(visor(&saida), ("3,604598e10", Some(36_045_979_200.0)));
+        assert_eq!(
+            contas(&saida),
+            [
+                "60 · 59 · 58 · 57 · 56 · 55",
+                "60! / 54! = A(60; 6)",
+                "36.045.979.200"
+            ]
+        );
+        for (valores, esperado) in [
+            (["5", "1"], "120"),
+            (["7", "7"], "7"),
+            (["1", "1"], "1"),
+            (["1000", "999"], "999.000"),
+        ] {
+            assert_eq!(visor(&calcular("ate", &valores).unwrap()).0, esperado);
+        }
+        for (valores, parte) in [
+            (["55", "60"], "troque os dois"),
+            (["5", "0"], "“até” pede um inteiro de 1 a 1000"),
+            (["0", "1"], "“n” pede um inteiro de 1 a 1000"),
+        ] {
+            let erro = calcular("ate", &valores).unwrap_err().0;
+            assert!(erro.contains(parte), "{valores:?}: {erro}");
+        }
+    }
+
+    #[test]
     fn padroes_de_cada_tecla() {
         for (tecla, esperado) in [
             ("fat", "120"),
+            ("ate", "60"),
             ("arr", "20"),
             ("comb", "10"),
             ("rep", "15"),
@@ -561,7 +638,7 @@ mod testes {
             assert_eq!(visor(&saida).0, esperado, "{tecla}");
             assert_eq!(contas(&saida).last(), Some(&esperado), "{tecla}");
         }
-        assert_eq!(Contagem.teclas().len(), 10);
+        assert_eq!(Contagem.teclas().len(), 11);
     }
 
     #[test]

@@ -5,11 +5,9 @@
 
 use std::env;
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
 
 use ratatui::backend::{Backend, CrosstermBackend};
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use ratatui::layout::Rect;
 
 /// Quanto cada ponto é coberto, de 0 a 255, linha por linha. Sai da logo
@@ -29,8 +27,6 @@ const LARGURA_SIXEL: usize = 176;
 const ALTURA_SIXEL: usize = 60;
 /// Tons entre o fundo e a cor da logo, para a borda sair lisa.
 const TONS: usize = 15;
-/// Quanto esperar o terminal dizer o que sabe fazer.
-const ESPERA: Duration = Duration::from_millis(300);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Protocolo {
@@ -38,50 +34,18 @@ pub enum Protocolo {
     Sixel,
 }
 
-/// Como este terminal mostra imagem, se mostra. Pede o terminal já em modo cru.
-pub fn protocolo() -> io::Result<Option<Protocolo>> {
+/// Como este terminal mostra imagem, se mostra. `sixel` é a resposta dele.
+pub fn protocolo(sixel: bool) -> Option<Protocolo> {
     if fala_kitty() {
-        return Ok(Some(Protocolo::Kitty));
+        return Some(Protocolo::Kitty);
     }
-    // Fora do Windows o crossterm guarda a resposta para si.
-    let sixel = cfg!(windows) && no_windows_terminal() && responde_sixel()?;
-    Ok(sixel.then_some(Protocolo::Sixel))
+    // O tamanho da célula em Sixel só é conhecido no Windows Terminal.
+    (sixel && no_windows_terminal()).then_some(Protocolo::Sixel)
 }
 
 /// O VS Code aberto de dentro do Windows Terminal herda a variável dele.
 pub fn no_windows_terminal() -> bool {
     env::var_os("WT_SESSION").is_some() && env::var_os("TERM_PROGRAM").is_none()
-}
-
-/// Pergunta ao terminal: as versões antes da 1.22 não têm Sixel. A resposta
-/// chega como se fosse digitada.
-fn responde_sixel() -> io::Result<bool> {
-    let mut saida = io::stdout();
-    write!(saida, "\x1b[c")?;
-    saida.flush()?;
-    let fim = Instant::now() + ESPERA;
-    let mut resposta = String::new();
-    while event::poll(fim.saturating_duration_since(Instant::now()))? {
-        if let Event::Key(tecla) = event::read()?
-            && tecla.kind != KeyEventKind::Release
-            && let KeyCode::Char(c) = tecla.code
-        {
-            resposta.push(c);
-            if c == 'c' {
-                break;
-            }
-        }
-    }
-    Ok(tem_sixel(&resposta))
-}
-
-/// A resposta é `[?61;4;…c`: o primeiro número é a classe do terminal, e o 4
-/// entre os outros quer dizer Sixel.
-fn tem_sixel(resposta: &str) -> bool {
-    resposta
-        .split_once('?')
-        .and_then(|(_, r)| r.strip_suffix('c'))
-        .is_some_and(|r| r.split(';').skip(1).any(|n| n == "4"))
 }
 
 /// O terminal diz ser um dos que falam o do kitty. Dentro do tmux não chega.
@@ -247,7 +211,7 @@ fn tons_reduzidos() -> Vec<usize> {
 }
 
 /// RFC 4648, seção 4.
-fn base64(bytes: &[u8]) -> String {
+pub fn base64(bytes: &[u8]) -> String {
     const LETRAS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut texto = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for trio in bytes.chunks(3) {
@@ -290,15 +254,6 @@ mod testes {
         logo: [0, 0, 0],
         fundo: [255, 255, 255],
     };
-
-    #[test]
-    fn sixel_na_resposta_do_terminal() {
-        assert!(tem_sixel("[?61;4;6;7;14;21;22;23;24;28;32;42c"));
-        assert!(!tem_sixel("[?61;6;7;14;21;22;23;24;28;32;42c"));
-        assert!(!tem_sixel("[?4;6c"));
-        assert!(!tem_sixel("[?61;4"));
-        assert!(!tem_sixel(""));
-    }
 
     /// Lê o Sixel de volta e compara com a logo reduzida.
     #[test]

@@ -2,6 +2,11 @@
 
 Registre aqui o que foi decidido e por quê, uma linha por decisão, a mais nova em cima.
 
+- A tecla `n·…·m` é o fatorial que para num número: 60 até 55. Vale o mesmo que `A(60;6)`, mas a pessoa diz onde parar, e não quantos fatores quer. Pedido do Dante.
+- `sqrt`, `phi` e `pi` viram o símbolo já no campo, para a pessoa ver o que a calculadora entendeu. `P(n;k)` fica como foi digitado, e a conta e os passos mostram `A`, o nome da tecla.
+- F8 copia, na janela e no terminal; Ctrl+C no terminal já é sair. O texto copiado leva o menos do teclado, que planilhas e programas entendem. No terminal vai por OSC 52, e não há como saber se ele obedeceu.
+- Com uma conta na linha de comando, ou com a entrada vinda de um pipe, o `termical` responde e sai. Num pipe, cada linha é uma conta. As chaves do JSON são em inglês nos dois idiomas.
+- O tema inicial no terminal vem da cor de fundo que ele informa (OSC 11). A pergunta dos atributos (DA1) vai atrás dela só para saber quando parar de esperar.
 - O programa se chama Termical, escolha do Dante; antes era MK Calc. No crates.io o nome está livre; no PyPI e no npm, não.
 - `CHANGELOG.md` em inglês, como o README, no formato Keep a Changelog: diz o que muda para quem usa, não o que mudou no código.
 - No Windows Terminal, que não fala o protocolo do kitty, a logo vai em Sixel, se o terminal responder que tem (1.22 ou mais novo). Ele também conta como terminal de 24 bits, embora não defina `COLORTERM`.

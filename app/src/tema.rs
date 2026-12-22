@@ -54,6 +54,9 @@ pub const REALCE_APERTADA: f32 = 0.14;
 /// Quanto sobra de uma tecla desativada sobre o fundo.
 pub const APAGADA: f32 = 0.4;
 
+/// Segundos em que o visor confirma a cópia.
+pub const AVISO: f64 = 2.5;
+
 pub const COLUNA: f32 = 400.0;
 pub const PAINEL: f32 = 400.0;
 pub const ALTURA: f32 = 800.0;

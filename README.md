@@ -63,19 +63,32 @@ It speaks **English and Brazilian Portuguese**, following your system language. 
 termical --lang en   # or: --lang pt, or set TERMICAL_LANG
 ```
 
+Without opening the interface:
+
+```sh
+termical 'C(52,5)'            # 2598960
+termical --steps 'C(60,6)'    # with the steps
+echo '0.1+0.2-0.3' | termical # 0, one expression per line
+termical --json '1-phi(8)'    # text, value and steps
+```
+
+Errors go to stderr, with exit code 1.
+
 Your language is missing? [Help translate it](docs/TRANSLATING.md): no Rust needed.
 
 ## What it does
 
 - **Shows its work.** Every result comes with the steps to redo it by hand.
-- **Counts exactly.** Factorials, arrangements, combinations with and without repetition, circular
+- **Counts exactly.** Factorials, whole or down to a number (`60·59·…·55`), arrangements, combinations with and without repetition, circular
   permutations, derangements, multinomials, Stirling and Catalan numbers, with `n` up to 1000
   (200 for Stirling). 1000! does not overflow.
 - **Evaluates expressions as you type**, with `Φ`, `ln`, `exp`, `√`, `C(n,k)`, `A(n,k)`, `CR(n,k)`, memory and `Ans`.
+- **Takes plain typing.** `sqrt`, `phi`, `pi` and `P(n,k)` work too, and turn into the symbols.
+- **Works in scripts.** `termical 'C(52,5)'` prints the answer and exits; `--steps` and `--json` say more.
 - **Remembers.** The last results stay in the history; go back to any of them and keep editing.
 - **Keyboard or mouse.** The whole keypad is clickable, and nothing requires the mouse.
 - **Fits.** Wide terminals get a side panel, narrow ones stack it, tiny ones open it full screen.
-- **Looks right.** Dark and light themes in 24-bit color, your own terminal colors when that is not
+- **Looks right.** Dark and light themes in 24-bit color, starting with the one your terminal uses, your own terminal colors when that is not
   available, and real images on Windows Terminal and on terminals with the kitty graphics protocol.
 
 <table>
@@ -101,6 +114,7 @@ Your language is missing? [Help translate it](docs/TRANSLATING.md): no Rust need
 | `F3` | light or dark |
 | `F4` | steps or history |
 | `F5` · `F6` · `F7` | ± · store in memory · recall memory |
+| `F8` | copy the result; press again to copy it with the expression |
 | `Delete` · `Backspace` | clear the field · delete |
 | `Ctrl+Q` | quit |
 

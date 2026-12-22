@@ -1,17 +1,21 @@
 //! A calculadora dentro do terminal. Aqui se traduz tecla em comando; a conta
 //! mora no `nucleo` e o que a calculadora lembra, em `comum::estado`.
 
+mod consulta;
 mod cores;
+mod direto;
 mod imagem;
 mod tela;
 #[cfg(test)]
 mod testes;
 
-use std::io::{self, stdout};
+use std::io::{self, IsTerminal, Write, stdout};
+use std::process::ExitCode;
 
 use comum::estado::{Aba, Comando, Estado};
 use comum::idioma::{self, Idioma};
 use comum::paleta::{CLARO, ESCURO};
+use direto::Formato;
 use imagem::{Imagem, Protocolo, Tinta};
 use nucleo::modo::Acao;
 use ratatui::crossterm::event::{
@@ -59,12 +63,14 @@ struct Terminal {
     colunas: usize,
     alvos: Vec<(Rect, Alvo)>,
     todas_as_cores: bool,
+    /// Texto que espera ir para a área de transferência.
+    copiar: Option<String>,
     sair: bool,
 }
 
 impl Terminal {
     fn novo(mut estado: Estado, todas_as_cores: bool) -> Self {
-        // O terminal não conta se é claro ou escuro; a maioria é escura.
+        // Até o terminal dizer que é claro; a maioria é escura.
         estado.escuro = Some(true);
         Self {
             estado,
@@ -77,6 +83,7 @@ impl Terminal {
             colunas: 1,
             alvos: Vec::new(),
             todas_as_cores,
+            copiar: None,
             sair: false,
         }
     }
@@ -186,6 +193,7 @@ impl Terminal {
             KeyCode::F(5) => self.executa(Comando::TrocaSinal),
             KeyCode::F(6) => self.executa(Comando::GuardaMemoria),
             KeyCode::F(7) => self.executa(Comando::UsaMemoria),
+            KeyCode::F(8) => self.copiar = self.estado.copia(),
             KeyCode::Tab => self.campo(Comando::ProximoCampo),
             KeyCode::BackTab => self.campo(Comando::CampoAnterior),
             KeyCode::Char('=') => self.campo(Comando::Iguala),
@@ -292,42 +300,118 @@ impl Terminal {
     }
 }
 
+const USO: &str = "\
+Usage: termical [options] [expression]
+
+A probability and statistics calculator for the terminal.
+With an expression, prints the result and exits. Without one, reads one per
+line from a pipe, or opens the calculator.
+
+  --steps        print the steps too
+  --json         print one JSON object per expression: text, value and steps
+  --lang en|pt   language of texts and numbers (or set TERMICAL_LANG)
+  --version      show the version
+  --help         show this help
+
+  termical 'C(52,5)'
+  termical --steps '1-phi(8)'
+  echo '0.1+0.2-0.3' | termical";
+
+/// O que a linha de comando pede.
+#[derive(Debug, PartialEq, Eq)]
+struct Pedido {
+    idioma: Idioma,
+    /// A conta a fazer sem abrir a tela.
+    texto: Option<String>,
+    formato: Formato,
+}
+
 /// Lê os argumentos. `Err` traz o texto a mostrar em vez de abrir, e se é erro.
-fn argumentos(lista: impl Iterator<Item = String>) -> Result<Idioma, (String, bool)> {
+fn argumentos(mut lista: impl Iterator<Item = String>) -> Result<Pedido, (String, bool)> {
+    let errado = || (USO.to_owned(), true);
     let mut idioma = idioma::do_sistema(Idioma::Ingles);
-    let mut lista = lista;
-    let uso = "Usage: termical [--lang en|pt]\n\nA probability and statistics calculator for the terminal.\n\n  --lang en|pt   interface language (or set TERMICAL_LANG)\n  --version      show the version\n  --help         show this help";
+    let mut formato = Formato::default();
+    // Sem aspas, `5 - 3` chega em três argumentos.
+    let mut partes: Vec<String> = Vec::new();
     while let Some(argumento) = lista.next() {
-        let valor = match argumento.as_str() {
-            "--help" | "-h" => return Err((uso.to_owned(), false)),
+        match argumento.as_str() {
+            "--help" | "-h" => return Err((USO.to_owned(), false)),
             "--version" | "-V" => {
                 return Err((
                     concat!("termical ", env!("CARGO_PKG_VERSION")).to_owned(),
                     false,
                 ));
             }
-            "--lang" => lista.next(),
-            outro => outro.strip_prefix("--lang=").map(str::to_owned),
-        };
-        idioma = valor
-            .and_then(|v| idioma::ler(&v))
-            .ok_or_else(|| (uso.to_owned(), true))?;
+            "--steps" => formato.passos = true,
+            "--json" => formato.json = true,
+            "--" => {
+                partes.extend(lista);
+                break;
+            }
+            outro => {
+                let codigo = if outro == "--lang" {
+                    Some(lista.next().ok_or_else(errado)?)
+                } else {
+                    outro.strip_prefix("--lang=").map(str::to_owned)
+                };
+                if let Some(codigo) = codigo {
+                    idioma = idioma::ler(&codigo).ok_or_else(errado)?;
+                } else if outro
+                    .strip_prefix("--")
+                    .is_some_and(|nome| nome.starts_with(|c: char| c.is_ascii_alphabetic()))
+                {
+                    // Com um traço só é uma conta, como `-ln(2)`.
+                    return Err(errado());
+                } else {
+                    partes.push(argumento);
+                }
+            }
+        }
     }
-    Ok(idioma)
+    Ok(Pedido {
+        idioma,
+        texto: (!partes.is_empty()).then(|| partes.join(" ")),
+        formato,
+    })
 }
 
-fn main() -> io::Result<()> {
-    match argumentos(std::env::args().skip(1)) {
-        Ok(escolhido) => idioma::usar(escolhido),
+fn main() -> ExitCode {
+    let pedido = match argumentos(std::env::args().skip(1)) {
+        Ok(pedido) => pedido,
         Err((texto, false)) => {
             println!("{texto}");
-            return Ok(());
+            return ExitCode::SUCCESS;
         }
         Err((texto, true)) => {
             eprintln!("{texto}");
-            std::process::exit(2);
+            return ExitCode::from(2);
+        }
+    };
+    idioma::usar(pedido.idioma);
+    let (saida, erros) = (&mut stdout(), &mut io::stderr());
+    let fim = if let Some(texto) = &pedido.texto {
+        direto::uma(texto, pedido.formato, saida, erros)
+    } else if !io::stdin().is_terminal() {
+        direto::varias(io::stdin().lock(), pedido.formato, saida, erros)
+    } else if pedido.formato != Formato::default() {
+        eprintln!("{USO}");
+        return ExitCode::from(2);
+    } else {
+        abre().map(|()| true)
+    };
+    match fim {
+        Ok(true) => ExitCode::SUCCESS,
+        // Quem lia parou de ler, como em `termical … | head -1`.
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(e) => {
+            eprintln!("termical: {e}");
+            ExitCode::FAILURE
         }
     }
+}
+
+fn abre() -> io::Result<()> {
     let Some(estado) = Estado::novo(nucleo::modo::modos()) else {
         return Err(io::Error::other("a calculadora não tem nenhum modo"));
     };
@@ -339,12 +423,15 @@ fn main() -> io::Result<()> {
         let _ = execute!(stdout(), DisableMouseCapture, DisableBracketedPaste);
         depois(motivo);
     }));
-    // Antes de ligar o mouse, para só a resposta do terminal chegar. Sem ela, a
-    // calculadora abre igual, com o nome no lugar da logo.
-    let protocolo = calculadora
-        .todas_as_cores
-        .then(|| imagem::protocolo().ok().flatten())
-        .flatten();
+    // Antes de ligar o mouse, para só as respostas do terminal chegarem. Sem
+    // elas, a calculadora abre igual, escura e com o nome no lugar da logo. Com
+    // as cores do próprio terminal, o tema já é o dele.
+    let mut protocolo = None;
+    if calculadora.todas_as_cores {
+        let resposta = consulta::pergunta().unwrap_or_default();
+        protocolo = imagem::protocolo(resposta.sixel);
+        calculadora.estado.escuro = Some(resposta.claro != Some(true));
+    }
     calculadora.imagens = protocolo.is_some();
     let fim = execute!(stdout(), EnableMouseCapture, EnableBracketedPaste)
         .and_then(|()| roda(&mut terminal, &mut calculadora, protocolo));
@@ -354,6 +441,16 @@ fn main() -> io::Result<()> {
     let _ = execute!(stdout(), DisableMouseCapture, DisableBracketedPaste);
     ratatui::try_restore()?;
     fim
+}
+
+/// Pela sequência OSC 52, que o terminal obedece mesmo através de SSH.
+fn copia(saida: &mut impl Write, texto: &str) -> io::Result<()> {
+    write!(
+        saida,
+        "\x1b]52;c;{}\x1b\\",
+        imagem::base64(texto.as_bytes())
+    )?;
+    saida.flush()
 }
 
 fn roda(
@@ -368,9 +465,15 @@ fn roda(
             let tinta = c.tinta_da_logo();
             logo.atualiza(&mut stdout().lock(), quadro.buffer, c.logo, tinta)?;
         }
+        if let Some(texto) = c.copiar.take() {
+            copia(&mut stdout().lock(), &texto)?;
+        }
         // Espera parado: sem tecla nem mouse, não gasta processador.
         loop {
             let evento = event::read()?;
+            if consulta::descarta(&evento)? {
+                continue;
+            }
             if let (Event::Resize(..), Some(logo)) = (&evento, &mut logo) {
                 logo.esquece();
             }
