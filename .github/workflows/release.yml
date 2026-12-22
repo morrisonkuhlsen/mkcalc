@@ -29,48 +29,56 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest, alvo: x86_64-unknown-linux-musl }
-          - { os: ubuntu-24.04-arm, alvo: aarch64-unknown-linux-musl }
-          - { os: windows-latest, alvo: x86_64-pc-windows-msvc }
-          - { os: macos-latest, alvo: aarch64-apple-darwin }
-          - { os: macos-latest, alvo: x86_64-apple-darwin }
+          - { os: ubuntu-latest, alvos: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, alvos: aarch64-unknown-linux-musl }
+          - { os: windows-latest, alvos: x86_64-pc-windows-msvc }
+          # Os dois alvos do macOS compartilham o mesmo runner para evitar disputa na fila.
+          - { os: macos-latest, alvos: "aarch64-apple-darwin x86_64-apple-darwin" }
     runs-on: ${{ matrix.os }}
     permissions: { contents: write }
-    env: { ALVO: "${{ matrix.alvo }}" }
+    env: { ALVOS: "${{ matrix.alvos }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Compilar
         run: |
           rustup toolchain install stable --profile minimal && rustup default stable
-          rustup target add "$ALVO"
-          # No Windows, para não depender do Visual C++ instalado.
-          case $ALVO in *msvc) export RUSTFLAGS="-C target-feature=+crt-static" ;; esac
-          cargo build --release --locked -p termical --target "$ALVO"
+          rustup target add $ALVOS
+          for alvo in $ALVOS; do
+            # No Windows, para não depender do Visual C++ instalado.
+            case $alvo in *msvc) export RUSTFLAGS="-C target-feature=+crt-static" ;; esac
+            cargo build --release --locked -p termical --target "$alvo"
+          done
       - name: Conferir
         run: |
-          programa=target/$ALVO/release/termical
-          case $ALVO in
-            *linux*) if readelf -d "$programa" | grep NEEDED; then echo "não é estático"; exit 1; fi ;;
-            *darwin) test "$(lipo -archs "$programa")" = "$(echo "${ALVO%%-*}" | sed s/aarch64/arm64/)" ;;
-          esac
-          # O runner do macOS é ARM: o programa para Intel não roda nele.
-          if [ "$ALVO" != x86_64-apple-darwin ]; then
-            test "$("$programa" --lang en 'C(52,5)')" = 2598960
-            "$programa" --version
-          fi
+          for alvo in $ALVOS; do
+            programa=target/$alvo/release/termical
+            case $alvo in
+              *linux*) if readelf -d "$programa" | grep NEEDED; then echo "não é estático"; exit 1; fi ;;
+              *darwin) test "$(lipo -archs "$programa")" = "$(echo "${alvo%%-*}" | sed s/aarch64/arm64/)" ;;
+            esac
+            # O runner do macOS é ARM: o programa para Intel não roda nele.
+            if [ "$alvo" != x86_64-apple-darwin ]; then
+              test "$("$programa" --lang en 'C(52,5)')" = 2598960
+              "$programa" --version
+            fi
+          done
       - name: Empacotar
         run: |
-          mkdir pacote && cp README.md LICENSE CHANGELOG.md pacote/
-          cd pacote
-          case $ALVO in
-            *windows*) cp "../target/$ALVO/release/termical.exe" . && 7z a "../termical-$ALVO.zip" . ;;
-            *) cp "../target/$ALVO/release/termical" . && tar czf "../termical-$ALVO.tar.gz" * ;;
-          esac
-          ls -l ../termical-*
+          for alvo in $ALVOS; do
+            rm -rf pacote && mkdir pacote && cp README.md LICENSE CHANGELOG.md pacote/
+            (
+              cd pacote
+              case $alvo in
+                *windows*) cp "../target/$alvo/release/termical.exe" . && 7z a "../termical-$alvo.zip" . ;;
+                *) cp "../target/$alvo/release/termical" . && tar czf "../termical-$alvo.tar.gz" * ;;
+              esac
+            )
+          done
+          ls -l termical-*
       - name: Enviar ao rascunho
         if: github.event_name == 'push'
         env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.ref_name }}" }
-        run: gh release upload "$TAG" termical-"$ALVO".*
+        run: gh release upload "$TAG" termical-* --clobber
   publicar:
     needs: compilar
     if: ${{ !cancelled() && github.event_name == 'push' && needs.compilar.result == 'success' }}
