@@ -1,5 +1,5 @@
 [package]
-name = "mkcalc"
+name = "termical"
 description = "A calculadora dentro do terminal"
 version.workspace = true
 edition.workspace = true

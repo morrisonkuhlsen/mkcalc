@@ -1,4 +1,4 @@
-# Translating MK Calc
+# Translating Termical
 
 You do not need to know Rust. Copy the table below into the issue of your language, or into a pull
 request, and fill in the last column. If you do know Rust, see [Wiring it in](#wiring-it-in).

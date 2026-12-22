@@ -2,9 +2,12 @@
 
 Registre aqui o que foi decidido e por quê, uma linha por decisão, a mais nova em cima.
 
-- Versão de terminal na pasta `tui/` (crate e programa `mkcalc`), com `ratatui`, ao lado da janela e sobre o mesmo `nucleo`. O Dante aprovou a dependência. `cargo run -p mkcalc` abre.
+- O programa se chama Termical, escolha do Dante; antes era MK Calc. No crates.io o nome está livre; no PyPI e no npm, não.
+- `CHANGELOG.md` em inglês, como o README, no formato Keep a Changelog: diz o que muda para quem usa, não o que mudou no código.
+- No Windows Terminal, que não fala o protocolo do kitty, a logo vai em Sixel, se o terminal responder que tem (1.22 ou mais novo). Ele também conta como terminal de 24 bits, embora não defina `COLORTERM`.
+- Versão de terminal na pasta `tui/` (crate e programa `termical`), com `ratatui`, ao lado da janela e sobre o mesmo `nucleo`. O Dante aprovou a dependência. `cargo run -p termical` abre.
 - `comum` guarda o estado da calculadora e as cores, para a janela e o terminal se comportarem igual. Não conhece `egui` nem `ratatui`.
-- A calculadora fala português e inglês, a pedido do Dante. O português é o original; cada frase fica ao lado da tradução, em `frase(pt, en)` de `nucleo::idioma`. O idioma vem do sistema ou de `--lang` e `MKCALC_LANG`; sem pista nenhuma, a janela abre em português e o terminal em inglês.
+- A calculadora fala português e inglês, a pedido do Dante. O português é o original; cada frase fica ao lado da tradução, em `frase(pt, en)` de `nucleo::idioma`. O idioma vem do sistema ou de `--lang` e `TERMICAL_LANG`; sem pista nenhuma, a janela abre em português e o terminal em inglês.
 - Em inglês a marca decimal é o ponto e a vírgula separa valores. O `;` também separa.
 - No terminal a logo é a imagem original, no protocolo gráfico do kitty (Ghostty, kitty, WezTerm). Desenhada com caracteres, o disco virava uma cruz. Sem imagem ou sem espaço, fica só o nome no título.
 - O terminal tem o mesmo teclado numérico da janela, clicável: pedido do Dante. Num terminal baixo demais ele some, e a pessoa digita. Das funções, esconde as que se digitam direto, como `+` e `(`. Sem cores de 24 bits, usa as do próprio terminal.
@@ -28,4 +31,4 @@ Registre aqui o que foi decidido e por quê, uma linha por decisão, a mais nova
 - Gráficos desenhados com o pintor do `egui`, sem `egui_plot`: são quatro formas simples e uma dependência a menos.
 - Os argumentos do harness são `f64`, no mesmo formato para todos os modos, para o teste não depender da interface.
 - Testes esperam erro relativo, para que caudas pequenas contem tanto quanto valores grandes.
-- Nome do programa em aberto. `nucleo` e `app` são nomes internos.
+- `nucleo` e `app` são nomes internos.

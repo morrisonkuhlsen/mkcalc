@@ -23,7 +23,7 @@ pub fn do_sistema(padrao: Idioma) -> Idioma {
 }
 
 fn escolhe(le: impl Fn(&str) -> Option<String>, padrao: Idioma) -> Idioma {
-    ["MKCALC_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+    ["TERMICAL_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
         .into_iter()
         .filter_map(le)
         .find(|valor| !valor.is_empty())
@@ -44,7 +44,10 @@ mod testes {
             (vec![("LANG", "de_DE.UTF-8")], Ingles),
             (vec![("LC_ALL", ""), ("LANG", "pt_BR")], Portugues),
             (vec![("LC_ALL", "en_US"), ("LANG", "pt_BR")], Ingles),
-            (vec![("MKCALC_LANG", "pt"), ("LC_ALL", "en_US")], Portugues),
+            (
+                vec![("TERMICAL_LANG", "pt"), ("LC_ALL", "en_US")],
+                Portugues,
+            ),
         ] {
             let le = |nome: &str| {
                 let achada = variaveis.iter().find(|(n, _)| *n == nome);
