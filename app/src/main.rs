@@ -10,6 +10,8 @@ mod tema;
 mod testes;
 mod visor;
 
+use std::time::Duration;
+
 use eframe::egui::{
     self, Color32, Context, Event, Key, Modifiers, RawInput, Rect, Theme, Ui, Vec2,
     ViewportCommand, pos2, vec2,
@@ -26,6 +28,8 @@ struct Calculadora {
     /// Botões do último quadro, por onde o teclado anda.
     botoes: Vec<Registro>,
     rolagem: f32,
+    /// Até quando o visor confirma a cópia, no relógio do `egui`.
+    aviso_ate: f64,
 }
 
 impl Calculadora {
@@ -36,6 +40,7 @@ impl Calculadora {
             fila: Vec::new(),
             botoes: Vec::new(),
             rolagem: 0.0,
+            aviso_ate: 0.0,
         }
     }
 
@@ -60,6 +65,7 @@ impl Calculadora {
                         | Key::Delete
                         | Key::PageUp
                         | Key::PageDown
+                        | Key::F8
                 ),
                 _ => false,
             };
@@ -139,7 +145,13 @@ impl Calculadora {
             menu::lista(ui, q, &self.estado, corpo);
         } else {
             let partes = teclado::divide(&self.estado, corpo);
-            visor::mostra(ui, q, &self.estado, partes.visor);
+            let falta = self.aviso_ate - ui.input(|i| i.time);
+            let aviso = self.estado.aviso_de_copia().filter(|_| falta > 0.0);
+            if aviso.is_some() {
+                ui.ctx()
+                    .request_repaint_after(Duration::from_secs_f64(falta));
+            }
+            visor::mostra(ui, q, &self.estado, partes.visor, aviso);
             teclado::mostra(ui, q, &self.estado, &partes);
         }
         let rolagem = std::mem::take(&mut self.rolagem);
@@ -281,6 +293,12 @@ impl Calculadora {
                     },
                 );
                 Self::solta_foco(ctx);
+            }
+            Key::F8 if !menu => {
+                if let Some(texto) = self.estado.copia() {
+                    ctx.copy_text(texto);
+                    self.aviso_ate = ctx.input(|i| i.time) + tema::AVISO;
+                }
             }
             Key::PageUp => self.rolagem -= tema::ROLAGEM,
             Key::PageDown => self.rolagem += tema::ROLAGEM,

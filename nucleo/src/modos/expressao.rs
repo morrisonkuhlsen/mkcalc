@@ -274,6 +274,31 @@ mod testes {
         assert_eq!(saida.fatos.len(), 1);
     }
 
+    /// O que se digita sem os símbolos dá a mesma conta, já com eles.
+    #[test]
+    fn nomes_por_extenso() {
+        for (digitado, simbolos) in [
+            ("sqrt(2)*pi", "√(2)×π"),
+            ("2pi", "2π"),
+            ("1-phi(8)", "1−Φ(8)"),
+            ("P(5;2)/C(5;2)", "A(5;2)÷C(5;2)"),
+            ("exp(pi)+phi(sqrt(4))", "exp(π)+Φ(√(4))"),
+        ] {
+            let saida = calcular(digitado).unwrap();
+            assert_eq!(saida.linha, format!("{simbolos} ="));
+            assert_eq!(saida, calcular(simbolos).unwrap());
+        }
+        for (texto, palavra) in [
+            ("Phi(1)", "“Phi”"),
+            ("2+Perm(5;2)", "“Perm”"),
+            ("sqr(4)", "“sqr”"),
+            ("seno(1)", "“seno”"),
+        ] {
+            let erro = calcular(texto).unwrap_err().0;
+            assert!(erro.starts_with(palavra) && erro.contains("phi"), "{erro}");
+        }
+    }
+
     #[test]
     fn porcentagem_que_nao_cabe_some() {
         assert!(calcular("1,7×10^308").unwrap().fatos.is_empty());

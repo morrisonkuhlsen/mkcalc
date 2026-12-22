@@ -80,6 +80,24 @@ pub fn arranjo(n: u32, k: u32) -> Result<Inteiro, Erro> {
     Ok(produto_da_faixa(n - k + 1, n))
 }
 
+/// n · (n − 1) · … · `ultimo`: o fatorial que para antes do 1.
+///
+/// # Errors
+/// n acima do limite, ou `ultimo` fora de 1 a n.
+pub fn fatorial_ate(n: u32, ultimo: u32) -> Result<Inteiro, Erro> {
+    conferir("n", n, MAXIMO)?;
+    if ultimo == 0 || ultimo > n {
+        return Err(Erro(
+            frase(
+                "O último fator precisa estar entre 1 e n",
+                "The last factor must be between 1 and n",
+            )
+            .to_owned(),
+        ));
+    }
+    Ok(produto_da_faixa(ultimo, n))
+}
+
 /// C(n;k): grupos de k itens distintos entre n.
 ///
 /// # Errors

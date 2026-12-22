@@ -19,7 +19,7 @@ Uma fase termina quando as três condições valem:
 
 ## Fase 1
 - Inteiro grande próprio, sem sinal: soma, produto, potência, divisão exata, texto decimal, conversão para f64 e notação científica.
-- Contagem: as 10 teclas do ESPEC, com n e k de 0 a 1000. Resultado exato no painel até 320 dígitos.
+- Contagem: as 11 teclas do ESPEC, com n e k de 0 a 1000. Resultado exato no painel até 320 dígitos.
 - Expressão: analisador próprio (descida recursiva), com as regras do ESPEC. A função Φ já pede `erfc` com precisão de cauda: Φ(−8) está na referência.
 - Janela que desenha qualquer `Modo` a partir do contrato: menu, visor, campos, teclas de função, teclado, painel.
 - Pronto quando: `C(60;6)` = 50.063.860 pelo teclado e pelo mouse, e 1000! não trava a janela.

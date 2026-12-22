@@ -152,10 +152,24 @@ pub fn resolver(texto: &str, ans: Option<f64>) -> Result<Conta, Erro> {
     ler(texto)?.calcular(ans)
 }
 
-/// Troca os sinais do teclado pelos símbolos da calculadora.
+/// Troca o que se digita no teclado pelos símbolos da calculadora.
 #[must_use]
 pub fn com_simbolos(texto: &str) -> String {
-    texto.replace('-', "−").replace('*', "×").replace('/', "÷")
+    nomes_em_simbolos(texto)
+        .replace('-', "−")
+        .replace('*', "×")
+        .replace('/', "÷")
+        .replace('P', "A")
+}
+
+/// Os nomes por extenso do que não existe no teclado. Nenhuma outra palavra da
+/// expressão contém um deles.
+#[must_use]
+pub fn nomes_em_simbolos(texto: &str) -> String {
+    texto
+        .replace("sqrt", "√")
+        .replace("phi", "Φ")
+        .replace("pi", "π")
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -231,16 +245,21 @@ enum Simbolo {
 }
 
 /// Do mais longo para o mais curto quando um começa pelo outro.
-const PALAVRAS: [(&str, Simbolo); 22] = [
+const PALAVRAS: [(&str, Simbolo); 26] = [
     ("Ans", Simbolo::Ans),
     ("exp", Simbolo::Funcao(Funcao::Exp)),
     ("ln", Simbolo::Funcao(Funcao::Ln)),
     ("CR", Simbolo::Contagem(Contagem::ComRepeticao)),
     ("C", Simbolo::Contagem(Contagem::Combinacao)),
     ("A", Simbolo::Contagem(Contagem::Arranjo)),
+    // O nome mais comum do arranjo em inglês.
+    ("P", Simbolo::Contagem(Contagem::Arranjo)),
     ("√", Simbolo::Funcao(Funcao::Raiz)),
+    ("sqrt", Simbolo::Funcao(Funcao::Raiz)),
     ("Φ", Simbolo::Funcao(Funcao::Phi)),
+    ("phi", Simbolo::Funcao(Funcao::Phi)),
     ("π", Simbolo::Constante(Constante::Pi)),
+    ("pi", Simbolo::Constante(Constante::Pi)),
     ("e", Simbolo::Constante(Constante::E)),
     ("+", Simbolo::Mais),
     ("−", Simbolo::Menos),
@@ -273,7 +292,7 @@ fn separar(texto: &str) -> Result<Vec<Simbolo>, Erro> {
             simbolos.push(simbolo.clone());
             palavra.len()
         } else {
-            return erro(desconhecido(c, resto));
+            return erro(desconhecido(c, texto, texto.len() - resto.len()));
         };
         resto = resto[tamanho..].trim_start();
     }
@@ -317,7 +336,8 @@ fn invisivel(c: char) -> bool {
             | '\u{1bca0}'..='\u{1bca3}' | '\u{1d173}'..='\u{1d17a}' | '\u{e0000}'..='\u{e0fff}')
 }
 
-fn desconhecido(c: char, resto: &str) -> String {
+/// `posicao` é onde `c` está no texto.
+fn desconhecido(c: char, texto: &str, posicao: usize) -> String {
     if c == '.' {
         return "Use vírgula nas casas decimais e não separe os milhares".to_owned();
     }
@@ -329,14 +349,26 @@ fn desconhecido(c: char, resto: &str) -> String {
         .to_owned();
     }
     if c.is_alphabetic() {
-        let palavra: String = resto
+        // A palavra inteira: em “Phi(1)” o P é lido como arranjo, e o erro só
+        // aparece no h.
+        let inicio = texto[..posicao]
+            .char_indices()
+            .rev()
+            .take_while(|(_, c)| c.is_alphabetic())
+            .last()
+            .map_or(posicao, |(i, _)| i);
+        let palavra: String = texto[inicio..]
             .chars()
             .take_while(|c| c.is_alphabetic())
             .take(20)
             .collect();
         return frase(
-            format!("“{palavra}” não existe aqui: use √, ln, exp, Φ, C, A, CR, π, e ou Ans"),
-            format!("“{palavra}” does not exist here: use √, ln, exp, Φ, C, A, CR, π, e or Ans"),
+            format!(
+                "“{palavra}” não existe aqui: use √ (sqrt), ln, exp, Φ (phi), C, A, CR, π (pi), e ou Ans"
+            ),
+            format!(
+                "“{palavra}” does not exist here: use √ (sqrt), ln, exp, Φ (phi), C, A or P, CR, π (pi), e or Ans"
+            ),
         );
     }
     frase(

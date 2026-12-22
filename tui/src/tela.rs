@@ -320,6 +320,7 @@ impl Terminal {
             ("↓", frase("funções", "functions")),
             ("F2", frase("modos", "modes")),
             ("F4", frase("histórico", "history")),
+            ("F8", frase("copia", "copy")),
             ("Ctrl+Q", frase("sai", "quit")),
             ("F3", frase("tema", "theme")),
             ("F6", "MS"),
@@ -346,6 +347,14 @@ impl Terminal {
                 ("Esc", frase("volta", "back")),
             ],
         };
+        if let Some(aviso) = self.estado.aviso_de_copia() {
+            let onde = Rect {
+                x: area.x + MARGEM,
+                width: area.width - 2 * MARGEM,
+                ..area
+            };
+            return escreve(buf, onde, aviso, Style::new().fg(c.destaque));
+        }
         let mut x = area.x + MARGEM;
         for (tecla, faz) in dicas {
             let faz = match (*tecla, self.estado.aba) {

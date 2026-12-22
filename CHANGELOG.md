@@ -10,6 +10,13 @@ Until 1.0.0, a minor version may contain breaking changes.
 
 ### Added
 
+- Counting mode: factorial down to a number, as in `60·59·58·57·56·55`.
+- One-shot mode: `termical 'C(52,5)'` prints the answer and exits. It also reads one expression per line
+  from a pipe, and takes `--steps` and `--json` ([#21]).
+- `F8` copies the result, and pressed again copies it with the expression, in the terminal and in the
+  window ([#22]).
+- Expressions accept `sqrt`, `phi`, `pi` and `P(n,k)` ([#23]).
+- The terminal app starts with the light or dark theme that matches the terminal background ([#24]).
 - The Morrison Kühlsen logo now shows on Windows Terminal 1.22 or newer.
 
 ### Changed
@@ -21,6 +28,7 @@ Until 1.0.0, a minor version may contain breaking changes.
 
 ### Fixed
 
+- The message for a name that does not exist shows the whole word.
 - Unavailable keys no longer look darker than the available ones in the light theme, on terminals that
   darken dim text.
 
@@ -40,5 +48,9 @@ First version, under the name MK Calc.
 - Desktop window with the same modes.
 - English and Brazilian Portuguese.
 
+[#21]: https://github.com/morrisonkuhlsen/mkcalc/issues/21
+[#22]: https://github.com/morrisonkuhlsen/mkcalc/issues/22
+[#23]: https://github.com/morrisonkuhlsen/mkcalc/issues/23
+[#24]: https://github.com/morrisonkuhlsen/mkcalc/issues/24
 [Unreleased]: https://github.com/morrisonkuhlsen/mkcalc/compare/b23414d...HEAD
 [0.1.0]: https://github.com/morrisonkuhlsen/mkcalc/tree/b23414d

@@ -21,7 +21,7 @@ Ele não é modelo de precisão nem de arquitetura: em conflito, vale este arqui
 Os argumentos vêm na ordem dos campos. A função pública é `nucleo::referencia`.
 
 ### Contagem — `exato(id, args)`
-`fat` n · `arr` n k · `comb` n k · `rep` n k · `pot` n k · `circ` n · `pr` a b c = (a+b+c)!/(a!b!c!) · `des` n · `sti` n k (Stirling de 2ª espécie, n até 200) · `cat` n.
+`fat` n · `ate` n m = n·(n−1)·…·m, com 1 ≤ m ≤ n · `arr` n k · `comb` n k · `rep` n k · `pot` n k · `circ` n · `pr` a b c = (a+b+c)!/(a!b!c!) · `des` n · `sti` n k (Stirling de 2ª espécie, n até 200) · `cat` n.
 `k > n` em `arr`, `comb` e `sti` dá 0. 0! = 1. 0⁰ = 1.
 
 ### Expressão — `expressao(texto)`

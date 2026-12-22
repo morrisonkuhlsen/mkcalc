@@ -417,10 +417,83 @@ fn versao_em_ingles() {
 #[test]
 fn argumentos_da_linha_de_comando() {
     let le = |lista: &[&str]| crate::argumentos(lista.iter().map(|s| (*s).to_owned()));
-    assert_eq!(le(&["--lang", "pt"]).unwrap(), Idioma::Portugues);
-    assert_eq!(le(&["--lang=en"]).unwrap(), Idioma::Ingles);
+    let idioma = |lista: &[&str]| le(lista).unwrap().idioma;
+    assert_eq!(idioma(&["--lang", "pt"]), Idioma::Portugues);
+    assert_eq!(idioma(&["--lang=en"]), Idioma::Ingles);
     assert!(!le(&["--version"]).unwrap_err().1);
-    for errado in [&["--lang"][..], &["--lang", "xx"], &["qualquer"]] {
+    assert!(!le(&["--help"]).unwrap_err().1);
+    for errado in [
+        &["--lang"][..],
+        &["--lang", "xx"],
+        &["--lang=xx"],
+        &["--step"],
+    ] {
         assert!(le(errado).unwrap_err().1);
     }
+    assert_eq!(le(&[]).unwrap().texto, None);
+    for (lista, texto) in [
+        (&["C(52,5)"][..], "C(52,5)"),
+        (&["-1+2"], "-1+2"),
+        (&["-ln(2)"], "-ln(2)"),
+        (&["--5"], "--5"),
+        (&["5", "-", "3"], "5 - 3"),
+        (&["--", "--steps"], "--steps"),
+        (&["1+1", "--lang", "pt"], "1+1"),
+    ] {
+        assert_eq!(le(lista).unwrap().texto.as_deref(), Some(texto));
+    }
+    let formato = le(&["--json", "--steps", "1"]).unwrap().formato;
+    assert!(formato.json && formato.passos);
+}
+
+#[test]
+fn f8_copia_o_resultado_e_depois_a_conta() {
+    let mut t = Tela::nova(120, 32);
+    escolhe(&mut t, "comb");
+    t.digita("60");
+    t.tecla(KeyCode::Tab);
+    t.digita("6");
+    t.exige("F8 copia");
+    let copia = |t: &mut Tela| {
+        t.tecla(KeyCode::F(8));
+        t.c.copiar.take()
+    };
+    let resultado = t.resultado();
+    let conta = format!("C(60; 6) = {resultado}");
+    assert_eq!(copia(&mut t), Some(resultado.clone()));
+    t.exige("Resultado copiado");
+    assert_eq!(copia(&mut t), Some(conta));
+    t.exige("Conta e resultado copiados");
+    assert_eq!(copia(&mut t), Some(resultado));
+    // Qualquer mudança tira o aviso e recomeça pelo resultado.
+    t.digita("7");
+    t.exige("F8 copia");
+    assert_eq!(copia(&mut t), Some(t.resultado()));
+    // O menos do visor não é o do teclado; no texto copiado, é.
+    t.modo("expr");
+    t.tecla(KeyCode::Delete);
+    t.digita("1-3");
+    assert_eq!(copia(&mut t).as_deref(), Some("-2"));
+    assert_eq!(copia(&mut t).as_deref(), Some("1-3 = -2"));
+    // Sem resultado, não há o que copiar.
+    t.digita("+");
+    assert_eq!(copia(&mut t), None);
+    assert!(!t.mostra("copiado"));
+
+    let mut saida = Vec::new();
+    crate::copia(&mut saida, "foobar").unwrap();
+    assert_eq!(saida, b"\x1b]52;c;Zm9vYmFy\x1b\\");
+}
+
+#[test]
+fn nomes_digitados_viram_simbolos() {
+    let mut t = Tela::nova(120, 32);
+    t.modo("expr");
+    t.tecla(KeyCode::Delete);
+    t.digita("sqrt(4)+phi(0)+0*pi");
+    t.exige("√(4)+Φ(0)+0×π");
+    assert_eq!(t.resultado(), "2,5");
+    t.tecla(KeyCode::Delete);
+    t.digita("P(5;2)");
+    assert_eq!(t.resultado(), "20");
 }
