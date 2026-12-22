@@ -15,7 +15,7 @@
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="Built with Ratatui" src="https://img.shields.io/badge/TUI-Ratatui-14161c?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2540d8?style=flat-square"></a>
-  <img alt="Status: early development, version 0.1.0" src="https://img.shields.io/badge/status-early%20%C2%B7%200.1.0-8a94a6?style=flat-square">
+  <img alt="Status: early development, version 0.2.0" src="https://img.shields.io/badge/status-early%20%C2%B7%200.2.0-8a94a6?style=flat-square">
 </p>
 
 <p align="center">
@@ -42,7 +42,34 @@ survives, you get an explanation instead of a confident wrong number.
 
 ## Install
 
-You need [Rust](https://rustup.rs) 1.95 or newer.
+**Linux** (use `aarch64` instead of `x86_64` on ARM):
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSL https://github.com/morrisonkuhlsen/termical/releases/latest/download/termical-x86_64-unknown-linux-musl.tar.gz | tar xz -C ~/.local/bin termical
+```
+
+**macOS** (use `x86_64` instead of `aarch64` on Intel):
+
+```sh
+mkdir -p ~/.local/bin
+curl -fsSL https://github.com/morrisonkuhlsen/termical/releases/latest/download/termical-aarch64-apple-darwin.tar.gz | tar xz -C ~/.local/bin termical
+```
+
+If the command is not found, add `~/.local/bin` to your `PATH`.
+
+**Windows**, in PowerShell; then open a new terminal:
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\termical"
+Invoke-WebRequest https://github.com/morrisonkuhlsen/termical/releases/latest/download/termical-x86_64-pc-windows-msvc.zip -OutFile "$env:TEMP\termical.zip"
+Expand-Archive "$env:TEMP\termical.zip" $dir -Force
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+The files and their `SHA256SUMS` are in the [releases](https://github.com/morrisonkuhlsen/termical/releases).
+
+**With [Rust](https://rustup.rs)** 1.95 or newer, on any system:
 
 ```sh
 cargo install --git https://github.com/morrisonkuhlsen/termical termical
@@ -140,7 +167,7 @@ Found a wrong digit? Please [open an issue](https://github.com/morrisonkuhlsen/t
 - [ ] Descriptive statistics and regression
 - [ ] Confidence intervals and hypothesis tests
 - [ ] Matrices, ANOVA, chi-squared and Markov chains
-- [ ] Prebuilt binaries
+- [x] Prebuilt binaries
 
 ## Architecture
 

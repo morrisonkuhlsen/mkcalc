@@ -1,0 +1,87 @@
+# Uma tag v1.2.3 compila para cada sistema e publica. Num pull request que mexe
+# aqui, só compila e testa. Só usa runners gratuitos em repositório público e não
+# guarda artefatos no Actions: cada compilação vai direto para o rascunho.
+name: release
+on:
+  push: { tags: ["v*"] }
+  pull_request: { paths: [.github/workflows/release.yml] }
+permissions: { contents: read }
+concurrency: { group: "release-${{ github.ref }}" }
+defaults: { run: { shell: bash } }
+jobs:
+  rascunho:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.ref_name }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir a versão e criar o rascunho com o texto do changelog
+        run: |
+          versao=${TAG#v}
+          grep -qx "version = \"$versao\"" Cargo.toml || { echo "Cargo.toml não está na versão $versao"; exit 1; }
+          awk -v v="## [$versao]" 'index($0, v) == 1 { dentro = 1; next } /^## \[|^\[/ { dentro = 0 } dentro' CHANGELOG.md > notas.md
+          grep -q '[^[:space:]]' notas.md || { echo "CHANGELOG.md não tem a versão $versao"; exit 1; }
+          gh release create "$TAG" --draft --verify-tag --title "Termical $versao" --notes-file notas.md
+  compilar:
+    needs: rascunho
+    if: ${{ !cancelled() && needs.rascunho.result != 'failure' }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, alvo: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, alvo: aarch64-unknown-linux-musl }
+          - { os: windows-latest, alvo: x86_64-pc-windows-msvc }
+          - { os: macos-latest, alvo: aarch64-apple-darwin }
+          - { os: macos-latest, alvo: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    permissions: { contents: write }
+    env: { ALVO: "${{ matrix.alvo }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add "$ALVO"
+          # No Windows, para não depender do Visual C++ instalado.
+          case $ALVO in *msvc) export RUSTFLAGS="-C target-feature=+crt-static" ;; esac
+          cargo build --release --locked -p termical --target "$ALVO"
+      - name: Conferir
+        run: |
+          programa=target/$ALVO/release/termical
+          case $ALVO in
+            *linux*) if readelf -d "$programa" | grep NEEDED; then echo "não é estático"; exit 1; fi ;;
+            *darwin) test "$(lipo -archs "$programa")" = "$(echo "${ALVO%%-*}" | sed s/aarch64/arm64/)" ;;
+          esac
+          # O runner do macOS é ARM: o programa para Intel não roda nele.
+          if [ "$ALVO" != x86_64-apple-darwin ]; then
+            test "$("$programa" --lang en 'C(52,5)')" = 2598960
+            "$programa" --version
+          fi
+      - name: Empacotar
+        run: |
+          mkdir pacote && cp README.md LICENSE CHANGELOG.md pacote/
+          cd pacote
+          case $ALVO in
+            *windows*) cp "../target/$ALVO/release/termical.exe" . && 7z a "../termical-$ALVO.zip" . ;;
+            *) cp "../target/$ALVO/release/termical" . && tar czf "../termical-$ALVO.tar.gz" * ;;
+          esac
+          ls -l ../termical-*
+      - name: Enviar ao rascunho
+        if: github.event_name == 'push'
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.ref_name }}" }
+        run: gh release upload "$TAG" termical-"$ALVO".*
+  publicar:
+    needs: compilar
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.compilar.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG: "${{ github.ref_name }}" }
+    steps:
+      - name: Somar e publicar
+        run: |
+          gh release download "$TAG" --pattern 'termical-*'
+          test "$(ls termical-* | wc -l)" -eq 5
+          sha256sum termical-* | tee SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS
+          gh release edit "$TAG" --draft=false

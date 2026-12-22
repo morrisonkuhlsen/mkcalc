@@ -8,8 +8,11 @@ Until 1.0.0, a minor version may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Added
 
+- Prebuilt programs for Linux, Windows and macOS, with SHA-256 checksums ([#19]).
 - Counting mode: factorial down to a number, as in `60·59·58·57·56·55`.
 - One-shot mode: `termical 'C(52,5)'` prints the answer and exits. It also reads one expression per line
   from a pipe, and takes `--steps` and `--json` ([#21]).
@@ -48,9 +51,11 @@ First version, under the name MK Calc.
 - Desktop window with the same modes.
 - English and Brazilian Portuguese.
 
+[#19]: https://github.com/morrisonkuhlsen/termical/issues/19
 [#21]: https://github.com/morrisonkuhlsen/termical/issues/21
 [#22]: https://github.com/morrisonkuhlsen/termical/issues/22
 [#23]: https://github.com/morrisonkuhlsen/termical/issues/23
 [#24]: https://github.com/morrisonkuhlsen/termical/issues/24
-[Unreleased]: https://github.com/morrisonkuhlsen/termical/compare/b23414d...HEAD
+[Unreleased]: https://github.com/morrisonkuhlsen/termical/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/morrisonkuhlsen/termical/compare/b23414d...v0.2.0
 [0.1.0]: https://github.com/morrisonkuhlsen/termical/tree/b23414d
