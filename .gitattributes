@@ -1,0 +1,3 @@
+# Os SHA256SUMS conferem os bytes: o Git do Windows não pode trocar as quebras.
+referencia/** -text
+*.sh text eol=lf

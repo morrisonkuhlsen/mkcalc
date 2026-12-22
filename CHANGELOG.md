@@ -48,9 +48,9 @@ First version, under the name MK Calc.
 - Desktop window with the same modes.
 - English and Brazilian Portuguese.
 
-[#21]: https://github.com/morrisonkuhlsen/mkcalc/issues/21
-[#22]: https://github.com/morrisonkuhlsen/mkcalc/issues/22
-[#23]: https://github.com/morrisonkuhlsen/mkcalc/issues/23
-[#24]: https://github.com/morrisonkuhlsen/mkcalc/issues/24
-[Unreleased]: https://github.com/morrisonkuhlsen/mkcalc/compare/b23414d...HEAD
-[0.1.0]: https://github.com/morrisonkuhlsen/mkcalc/tree/b23414d
+[#21]: https://github.com/morrisonkuhlsen/termical/issues/21
+[#22]: https://github.com/morrisonkuhlsen/termical/issues/22
+[#23]: https://github.com/morrisonkuhlsen/termical/issues/23
+[#24]: https://github.com/morrisonkuhlsen/termical/issues/24
+[Unreleased]: https://github.com/morrisonkuhlsen/termical/compare/b23414d...HEAD
+[0.1.0]: https://github.com/morrisonkuhlsen/termical/tree/b23414d

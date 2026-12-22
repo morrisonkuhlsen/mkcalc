@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/morrisonkuhlsen/mkcalc/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/morrisonkuhlsen/mkcalc/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="https://github.com/morrisonkuhlsen/termical/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/morrisonkuhlsen/termical/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="Built with Ratatui" src="https://img.shields.io/badge/TUI-Ratatui-14161c?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2540d8?style=flat-square"></a>
@@ -45,15 +45,15 @@ survives, you get an explanation instead of a confident wrong number.
 You need [Rust](https://rustup.rs) 1.95 or newer.
 
 ```sh
-cargo install --git https://github.com/morrisonkuhlsen/mkcalc termical
+cargo install --git https://github.com/morrisonkuhlsen/termical termical
 termical
 ```
 
 Or from a clone:
 
 ```sh
-git clone https://github.com/morrisonkuhlsen/mkcalc
-cd mkcalc
+git clone https://github.com/morrisonkuhlsen/termical
+cd termical
 cargo run --release -p termical
 ```
 
@@ -130,7 +130,7 @@ Wrong numbers are treated as the worst possible bug.
 - **No panics on input:** the terminal app is tested with random keys and clicks across 150 random screen sizes.
 - **A core with zero dependencies.** All the math, including the big integers, lives in [`nucleo/`](nucleo).
 
-Found a wrong digit? Please [open an issue](https://github.com/morrisonkuhlsen/mkcalc/issues) with the expression.
+Found a wrong digit? Please [open an issue](https://github.com/morrisonkuhlsen/termical/issues) with the expression.
 
 ## Roadmap
 
@@ -162,7 +162,7 @@ are in Portuguese; the interface texts sit next to their translation. Before sen
 
 A change that users will notice also gets a line under *Unreleased* in the [changelog](CHANGELOG.md).
 
-Good places to start: a [translation](https://github.com/morrisonkuhlsen/mkcalc/labels/translation), testing on terminals we have not tried, and expressions that
+Good places to start: a [translation](https://github.com/morrisonkuhlsen/termical/labels/translation), testing on terminals we have not tried, and expressions that
 break it.
 
 ## License and credits
