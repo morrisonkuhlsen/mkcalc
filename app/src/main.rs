@@ -18,7 +18,6 @@ use eframe::egui::{
 use botao::{Grupo, Quadro, Registro};
 use comum::estado::{Comando, Estado};
 use comum::idioma::{self, Idioma};
-use nucleo::idioma::frase;
 
 struct Calculadora {
     estado: Estado,
@@ -372,7 +371,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        frase("Calculadora", "Calculator"),
+        "Termical",
         opcoes,
         Box::new(|cc| {
             let estado = Estado::novo(nucleo::modo::modos()).ok_or("nenhum modo para mostrar")?;

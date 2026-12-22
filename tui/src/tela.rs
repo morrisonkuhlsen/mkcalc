@@ -7,7 +7,7 @@ use nucleo::modo::Resultado;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
-use ratatui::style::{Modifier, Style};
+use ratatui::style::Style;
 use ratatui::text::Span;
 use ratatui::widgets::{Clear, Widget};
 
@@ -500,7 +500,7 @@ impl Terminal {
             } else if self.estado.disponivel(comando) {
                 Style::new().fg(c.texto)
             } else {
-                Style::new().fg(c.secundario).add_modifier(Modifier::DIM)
+                c.apagada
             };
             escreve(buf, onde, &texto, estilo);
             self.alvos.push((onde, Alvo::Comando(comando)));
@@ -537,7 +537,7 @@ impl Terminal {
             };
             let ligado = self.estado.disponivel(comando);
             let estilo = match (comando, ligado) {
-                (_, false) => Style::new().fg(c.secundario).add_modifier(Modifier::DIM),
+                (_, false) => c.apagada,
                 (Comando::Iguala, _) => Style::new().fg(c.sobre_destaque).bg(c.destaque).bold(),
                 (Comando::Digita(_) | Comando::TrocaSinal, _) => Style::new().fg(c.texto).bold(),
                 _ => Style::new().fg(c.secundario),

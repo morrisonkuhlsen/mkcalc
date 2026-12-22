@@ -12,7 +12,7 @@ use std::io::{self, stdout};
 use comum::estado::{Aba, Comando, Estado};
 use comum::idioma::{self, Idioma};
 use comum::paleta::{CLARO, ESCURO};
-use imagem::Imagem;
+use imagem::{Imagem, Protocolo, Tinta};
 use nucleo::modo::Acao;
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture,
@@ -95,12 +95,18 @@ impl Terminal {
             .collect()
     }
 
-    /// A do texto secundário, como na janela.
-    fn cor_da_logo(&self) -> [u8; 3] {
+    /// A cor do texto secundário, como na janela.
+    fn tinta_da_logo(&self) -> Tinta {
         let escuro = self.estado.escuro.unwrap_or(true);
         let paleta = if escuro { &ESCURO } else { &CLARO };
-        let [_, r, g, b] = paleta.secundario.to_be_bytes();
-        [r, g, b]
+        let rgb = |cor: u32| {
+            let [_, r, g, b] = cor.to_be_bytes();
+            [r, g, b]
+        };
+        Tinta {
+            logo: rgb(paleta.secundario),
+            fundo: rgb(paleta.fundo),
+        }
     }
 
     fn executa(&mut self, comando: Comando) {
@@ -290,13 +296,13 @@ impl Terminal {
 fn argumentos(lista: impl Iterator<Item = String>) -> Result<Idioma, (String, bool)> {
     let mut idioma = idioma::do_sistema(Idioma::Ingles);
     let mut lista = lista;
-    let uso = "Usage: mkcalc [--lang en|pt]\n\nA probability and statistics calculator for the terminal.\n\n  --lang en|pt   interface language (or set MKCALC_LANG)\n  --version      show the version\n  --help         show this help";
+    let uso = "Usage: termical [--lang en|pt]\n\nA probability and statistics calculator for the terminal.\n\n  --lang en|pt   interface language (or set TERMICAL_LANG)\n  --version      show the version\n  --help         show this help";
     while let Some(argumento) = lista.next() {
         let valor = match argumento.as_str() {
             "--help" | "-h" => return Err((uso.to_owned(), false)),
             "--version" | "-V" => {
                 return Err((
-                    concat!("mkcalc ", env!("CARGO_PKG_VERSION")).to_owned(),
+                    concat!("termical ", env!("CARGO_PKG_VERSION")).to_owned(),
                     false,
                 ));
             }
@@ -326,8 +332,6 @@ fn main() -> io::Result<()> {
         return Err(io::Error::other("a calculadora não tem nenhum modo"));
     };
     let mut calculadora = Terminal::novo(estado, cores::tem_todas());
-    calculadora.imagens = calculadora.todas_as_cores && imagem::sabe_mostrar();
-    let imagens = calculadora.imagens;
     let mut terminal = ratatui::try_init()?;
     // O ratatui devolve o terminal se o programa quebrar, mas não o mouse.
     let depois = std::panic::take_hook();
@@ -335,9 +339,16 @@ fn main() -> io::Result<()> {
         let _ = execute!(stdout(), DisableMouseCapture, DisableBracketedPaste);
         depois(motivo);
     }));
+    // Antes de ligar o mouse, para só a resposta do terminal chegar. Sem ela, a
+    // calculadora abre igual, com o nome no lugar da logo.
+    let protocolo = calculadora
+        .todas_as_cores
+        .then(|| imagem::protocolo().ok().flatten())
+        .flatten();
+    calculadora.imagens = protocolo.is_some();
     let fim = execute!(stdout(), EnableMouseCapture, EnableBracketedPaste)
-        .and_then(|()| roda(&mut terminal, &mut calculadora));
-    if imagens {
+        .and_then(|()| roda(&mut terminal, &mut calculadora, protocolo));
+    if protocolo == Some(Protocolo::Kitty) {
         let _ = imagem::apaga(&mut stdout());
     }
     let _ = execute!(stdout(), DisableMouseCapture, DisableBracketedPaste);
@@ -345,17 +356,22 @@ fn main() -> io::Result<()> {
     fim
 }
 
-fn roda(terminal: &mut ratatui::DefaultTerminal, c: &mut Terminal) -> io::Result<()> {
-    let mut logo = Imagem::default();
+fn roda(
+    terminal: &mut ratatui::DefaultTerminal,
+    c: &mut Terminal,
+    protocolo: Option<Protocolo>,
+) -> io::Result<()> {
+    let mut logo = protocolo.map(Imagem::nova);
     while !c.sair {
-        terminal.draw(|quadro| c.desenha(quadro))?;
-        if c.imagens {
-            logo.atualiza(&mut stdout().lock(), c.logo, c.cor_da_logo())?;
+        let quadro = terminal.draw(|quadro| c.desenha(quadro))?;
+        if let Some(logo) = &mut logo {
+            let tinta = c.tinta_da_logo();
+            logo.atualiza(&mut stdout().lock(), quadro.buffer, c.logo, tinta)?;
         }
         // Espera parado: sem tecla nem mouse, não gasta processador.
         loop {
             let evento = event::read()?;
-            if matches!(evento, Event::Resize(..)) {
+            if let (Event::Resize(..), Some(logo)) = (&evento, &mut logo) {
                 logo.esquece();
             }
             if c.evento(&evento) {

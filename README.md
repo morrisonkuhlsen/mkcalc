@@ -1,4 +1,4 @@
-<h1 align="center">MK Calc</h1>
+<h1 align="center">Termical</h1>
 
 <p align="center">
   <b>The terminal calculator that would rather refuse than lie to you.</b>
@@ -19,12 +19,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" width="900" alt="MK Calc in a terminal: choosing the combination key with the arrows, computing C(60, 6) = 50,063,860 with its steps, then 100!-100!+1 = 1, 0.1+0.2-0.3 = 0 and 1-Φ(8) = 6.22e-16, and switching to the light theme">
+  <img src="docs/images/demo.gif" width="900" alt="Termical in a terminal: choosing the combination key with the arrows, computing C(60, 6) = 50,063,860 with its steps, then 100!-100!+1 = 1, 0.1+0.2-0.3 = 0 and 1-Φ(8) = 6.22e-16, and switching to the light theme">
 </p>
 
 ## Try this on your calculator
 
-| Expression | Typical floating point¹ | MK Calc |
+| Expression | Typical floating point¹ | Termical |
 |---|---|---|
 | `0.1 + 0.2 − 0.3` | `5.55e-17` | **`0`** |
 | `10^20 + 1 − 10^20` | `0` | **`1`** |
@@ -45,8 +45,8 @@ survives, you get an explanation instead of a confident wrong number.
 You need [Rust](https://rustup.rs) 1.95 or newer.
 
 ```sh
-cargo install --git https://github.com/morrisonkuhlsen/mkcalc mkcalc
-mkcalc
+cargo install --git https://github.com/morrisonkuhlsen/mkcalc termical
+termical
 ```
 
 Or from a clone:
@@ -54,13 +54,13 @@ Or from a clone:
 ```sh
 git clone https://github.com/morrisonkuhlsen/mkcalc
 cd mkcalc
-cargo run --release -p mkcalc
+cargo run --release -p termical
 ```
 
 It speaks **English and Brazilian Portuguese**, following your system language. To choose:
 
 ```sh
-mkcalc --lang en   # or: --lang pt, or set MKCALC_LANG
+termical --lang en   # or: --lang pt, or set TERMICAL_LANG
 ```
 
 Your language is missing? [Help translate it](docs/TRANSLATING.md): no Rust needed.
@@ -76,7 +76,7 @@ Your language is missing? [Help translate it](docs/TRANSLATING.md): no Rust need
 - **Keyboard or mouse.** The whole keypad is clickable, and nothing requires the mouse.
 - **Fits.** Wide terminals get a side panel, narrow ones stack it, tiny ones open it full screen.
 - **Looks right.** Dark and light themes in 24-bit color, your own terminal colors when that is not
-  available, and real images on terminals with the kitty graphics protocol.
+  available, and real images on Windows Terminal and on terminals with the kitty graphics protocol.
 
 <table>
 <tr>
@@ -146,6 +146,8 @@ Issues and pull requests are welcome, in English or Portuguese. Code, comments a
 are in Portuguese; the interface texts sit next to their translation. Before sending a change, run `./scripts/verificar.sh`: it must end with `tudo certo`
 ("all good").
 
+A change that users will notice also gets a line under *Unreleased* in the [changelog](CHANGELOG.md).
+
 Good places to start: a [translation](https://github.com/morrisonkuhlsen/mkcalc/labels/translation), testing on terminals we have not tried, and expressions that
 break it.
 
@@ -156,4 +158,4 @@ under the [SIL Open Font License](app/fontes/LICENSE). The Morrison Kühlsen nam
 project and are not covered by the MIT license.
 
 Built by [Morrison Kühlsen](https://github.com/morrisonkuhlsen), making statistics accessible, visual and
-engaging. If MK Calc caught a digit your calculator missed, a ⭐ helps others find it.
+engaging. If Termical caught a digit your calculator missed, a ⭐ helps others find it.
