@@ -1,0 +1,13 @@
+[package]
+name = "app"
+description = "Janela da calculadora"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+eframe = "0.38"
+
+[lints]
+workspace = true

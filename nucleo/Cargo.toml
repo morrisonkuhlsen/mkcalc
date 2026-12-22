@@ -1,0 +1,12 @@
+[package]
+name = "nucleo"
+description = "Cálculo de estatística e probabilidade, sem dependências"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+# Regra do projeto: esta seção fica vazia. scripts/verificar.sh confere.
+[dependencies]
+
+[lints]
+workspace = true

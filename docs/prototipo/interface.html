@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Calculadora de estatística</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div onKeyDown="{{ onKey }}" style="--bg: {{ c.bg }}; --pad: {{ c.pad }}; --key: {{ c.key }}; --line: {{ c.line }}; --text: {{ c.text }}; --sub: {{ c.sub }}; --acc: {{ c.acc }}; width: {{ width }}; height: 800px; display: flex; background: var(--bg); color: var(--text); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.5; overflow: hidden">
+
+<div style="position: relative; width: 400px; flex: none; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 4px; padding: 8px 8px 0">
+<button type="button" onClick="{{ flipMenu }}" aria-label="Trocar de modo" aria-expanded="{{ menu }}" style="KEYwidth: 44px; height: 44px; background: transparent; color: var(--text)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5"><path d="M2 5h16M2 10h16M2 15h16"></path></svg></button>
+<h1 style="flex: 1; margin: 0; font-size: 16px; font-weight: 700">{{ title }}</h1>
+<span style="font-size: 12px; color: var(--sub)">{{ mem }}</span>
+<button type="button" onClick="{{ flipTheme }}" aria-label="Alternar tema claro e escuro" style="KEYwidth: 44px; height: 44px; background: transparent; color: var(--text)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5Z" fill="currentColor"></path></svg></button>
+<sc-if value="{{ canPanel }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ flipPanel }}" aria-label="Mostrar ou esconder o painel" aria-expanded="{{ open }}" style="KEYwidth: 44px; height: 44px; background: transparent; color: var(--text)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="16" height="13" rx="1.5"></rect><path d="M12 3.5v13"></path></svg></button></sc-if>
+</div>
+
+<div aria-live="polite" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; text-align: right">
+<div style="color: {{ lineColor }}; font-size: 13px; min-height: 20px">{{ line }}</div>
+<sc-if value="{{ isRows }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: flex-end; margin-top: 4px"><div style="padding: 0 10px; border-left: 2px solid var(--acc); border-right: 2px solid var(--acc)"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="2"><div style="display: flex; gap: 12px; justify-content: flex-end; font-size: {{ rowSize }}; line-height: 1.4; font-weight: 700"><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="2"><span style="min-width: 60px">{{ x.v }}</span></sc-for></div></sc-for></div></div>
+</sc-if>
+<sc-if value="{{ isNum }}" hint-placeholder-val="{{ true }}"><div style="font-size: {{ resSize }}; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap">{{ result }}</div></sc-if>
+</div>
+
+<div role="group" aria-label="{{ slotsLabel }}" style="display: grid; grid-template-columns: {{ slotCols }}; gap: 4px; padding: 0 8px 8px">
+<sc-for list="{{ slots }}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-pressed="{{ s.on }}" style="KEYheight: {{ slotH }}; padding: 4px 8px; background: var(--key); color: var(--text); text-align: left; box-shadow: inset 0 -3px 0 {{ s.bar }}"><sc-if value="{{ s.label }}" hint-placeholder-val="{{ true }}"><span style="display: block; font-size: 12px; color: var(--sub); white-space: nowrap">{{ s.label }}</span></sc-if><span style="display: block; font-size: 16px; font-weight: 700; overflow: hidden; white-space: nowrap">{{ s.value }}</span></button>
+</sc-for>
+</div>
+
+<div role="group" aria-label="Funções" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px; border-top: 1px solid var(--line)">
+<sc-for list="{{ fns }}" as="d" hint-placeholder-count="10">
+<button type="button" onClick="{{ d.pick }}" aria-label="{{ d.full }}" title="{{ d.full }}" aria-pressed="{{ d.on }}" style="KEYheight: 44px; padding: 0; font-size: 14px; font-weight: 500; white-space: nowrap; background: {{ d.bg }}; color: {{ d.fg }}">{{ d.label }}</button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 8px; background: var(--pad)">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="19">
+<button type="button" onClick="{{ k.press }}" aria-label="{{ k.full }}" disabled="{{ k.off }}" style="KEYgrid-column: span {{ k.span }}; height: 56px; padding: 0; font-size: {{ k.size }}; font-weight: {{ k.weight }}; background: {{ k.bg }}; color: {{ k.fg }}; opacity: {{ k.op }}">{{ k.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Modos" style="position: absolute; top: 56px; left: 0; right: 0; bottom: 0; padding: 8px; box-sizing: border-box; background: var(--bg); display: flex; flex-direction: column; gap: 4px; overflow-y: auto">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="9">
+<button type="button" onClick="{{ m.pick }}" aria-current="{{ m.on }}" style="KEYflex: 1; min-height: 56px; padding: 6px 16px; text-align: left; background: {{ m.bg }}; color: {{ m.fg }}"><span style="display: block; font-size: 16px; font-weight: 700">{{ m.title }}</span><span style="display: block; font-size: 13px; color: {{ m.sc }}">{{ m.sub }}</span></button>
+</sc-for>
+</nav>
+</sc-if>
+</div>
+
+<sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+<div style="width: 400px; flex: none; box-sizing: border-box; border-left: 1px solid var(--line); display: flex; flex-direction: column">
+<div role="group" aria-label="Painel" style="display: flex; gap: 20px; padding: 8px 20px 0">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="KEYheight: 44px; padding: 0; border-radius: 0; background: transparent; font-size: 14px; font-weight: 700; color: {{ t.fg }}; box-shadow: inset 0 -3px 0 {{ t.bar }}">{{ t.label }}</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 20px 20px">
+
+<sc-if value="{{ isPlot }}" hint-placeholder-val="{{ true }}">
+<div style="margin-bottom: 24px">
+<svg viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="{{ plotLabel }}" style="display: block; width: 100%; height: 280px">
+<path d="{{ rest }}" fill="{{ c.bar }}"></path>
+<path d="{{ area }}" fill="{{ c.acc }}"></path>
+<path d="{{ curve }}" fill="none" stroke="{{ c.text }}" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+<path d="{{ mark }}" fill="none" stroke="{{ c.acc }}" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+<path d="{{ dots }}" fill="none" stroke="{{ c.text }}" stroke-width="10" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 339H1000" stroke="{{ c.sub }}" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div aria-hidden="true" style="position: relative; height: 32px; color: var(--sub); font-size: 13px">
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="5"><span style="position: absolute; top: 6px; left: {{ t.left }}; transform: translateX({{ t.shift }})">{{ t.label }}</span></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSteps }}" hint-placeholder-val="{{ false }}">
+<ol style="margin: 0 0 28px; padding: 0 0 0 26px; display: flex; flex-direction: column; gap: 18px; font-size: 15px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3"><li><div style="color: var(--sub)">{{ s.t }}</div><div style="font-weight: 500; overflow-wrap: anywhere">{{ s.m }}</div></li></sc-for>
+</ol>
+</sc-if>
+
+<sc-if value="{{ isFacts }}" hint-placeholder-val="{{ true }}">
+<dl style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ facts }}" as="f" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 16px"><dt style="color: var(--sub)">{{ f.k }}</dt><dd style="margin: 0; font-weight: 700; text-align: right">{{ f.v }}</dd></div></sc-for>
+</dl>
+</sc-if>
+
+<sc-if value="{{ isVals }}" hint-placeholder-val="{{ false }}">
+<div>
+<label for="lista" style="display: block; margin-bottom: 8px; color: var(--sub)">{{ ph }}. A vírgula é decimal.</label>
+<textarea id="lista" rows="18" spellcheck="false" value="{{ listText }}" onChange="{{ onList }}" style="width: 100%; box-sizing: border-box; padding: 12px 14px; background: var(--key); color: var(--text); border: 0; border-radius: 4px; font-family: inherit; font-size: 16px; line-height: 1.6; resize: vertical"></textarea>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHist }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ hist }}" as="h" hint-placeholder-count="2">
+<button type="button" onClick="{{ h.load }}" style="KEYpadding: 8px 0; background: transparent; color: var(--text); text-align: right"><span style="display: block; font-size: 13px; color: var(--sub)">{{ h.line }}</span><span style="display: block; font-size: 22px; font-weight: 700">{{ h.result }}</span></button>
+</sc-for>
+<sc-if value="{{ noHist }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--sub)">Aperte = para guardar um cálculo aqui.</p></sc-if>
+<sc-if value="{{ hasHist }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ clearHist }}" style="KEYalign-self: flex-end; height: 44px; padding: 0 16px; background: var(--key); color: var(--text); font-size: 14px">Limpar histórico</button></sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"modo":{"editor":"enum","options":["prob","ev","va","cont","expr","dad","reg","inf","mat"],"default":"prob"},"painel":{"editor":"boolean","default":true},"menu":{"editor":null},"funcao":{"editor":null},"$preview":{"width":800,"height":800}}'>
+/*MATH*//*ENGINE*/
+const near = (k, p) => { const d = D[k]; if (d.ok(p) !== true) return {}; const r = (q) => String(+quant(d, p, q, true).toPrecision(2)); return { a: r(0.8), b: r(0.95) }; };
+const THEME = {
+  claro: { bg: '#eff1f5', pad: '#ccd0da', key: '#e1e5ec', num: '#f8f9fb', line: '#ccd0da', text: '#303446', sub: '#5c5f77', acc: '#b84a00', on: '#ffffff', bar: '#acb0be' },
+  escuro: { bg: '#1e1e2e', pad: '#11111b', key: '#313244', num: '#45475a', line: '#313244', text: '#cdd6f4', sub: '#a6adc8', acc: '#fab387', on: '#11111b', bar: '#585b70' }
+};
+class Component extends DCLogic {
+  state = { mode: null, fn: {}, v: {}, op: '>', inv: false, dim: { A: [2, 2], B: [2, 2] }, mat: 'A', slot: null, fresh: true, tab: 'graf', hist: [], open: null, dark: null, menu: null, mem: null, ans: 0,
+    data: '12 15 11 18 15 14 21 13 15 17 12 16', xy: '1 2,1\n2 3,9\n3 6,2\n4 7,8\n5 10,1', rv: '0 0,1\n1 0,3\n2 0,4\n3 0,2' };
+  mode(s) { return s.mode ?? (this.props.modo || 'prob'); }
+  fnOf(s, m) { return s.fn[m] ?? (this.props.funcao && m === this.props.modo ? this.props.funcao : M[m].fn[0][0]); }
+  names(s) { const m = this.mode(s); return M[m].slots(s, this.fnOf(s, m)); }
+  cur(s) { const n = this.names(s).map((x) => x[0]); return n.includes(s.slot) ? s.slot : this.mode(s) === 'prob' ? (s.inv ? 'q' : 'a') : n[0]; }
+  val(s, k) { return s.v[k] ?? V0[k] ?? (k === 'ex' ? 'C(5;2)×C(4;1)÷C(9;3)' : ''); }
+  edit(fn, keep) { this.setState((s) => { const k = this.cur(s), full = this.val(s, k), v = fn(s.fresh && !keep ? '' : full); return v.length > (k === 'ex' ? 60 : 12) ? {} : { v: { ...s.v, [k]: v }, slot: k, fresh: false }; }); }
+  type(ch) {
+    if (this.mode(this.state) === 'expr') return this.edit((v) => v + (ch === '.' ? ',' : ch), /^[+−×÷^!;)]$/.test(ch));
+    this.edit((v) => ch === '.' ? (v.includes('.') ? v : (v === '' || v === '-' ? v + '0' : v) + '.') : v === '0' ? ch : v === '-0' ? '-' + ch : v + ch);
+  }
+  back() { this.edit((v) => this.mode(this.state) === 'expr' ? v.replace(/(CR\(|C\(|A\(|ln\(|exp\(|Φ\(|√\(|Ans|.)$/, '') : v.slice(0, -1), true); }
+  move(d) { this.setState((s) => { const n = this.names(s).map((x) => x[0]); return { slot: n[(n.indexOf(this.cur(s)) + d + n.length) % n.length], fresh: true }; }); }
+  equals(o) {
+    const s = this.state, m = this.mode(s), md = M[m];
+    if (md.add) {
+      const w = md.add.map((k) => this.val(s, k)), miss = md.add.find((k, i) => w[i] === '' || !isFinite(w[i]));
+      if (miss) return this.setState({ slot: miss, fresh: true, note: 'Digite o valor e aperte Incluir' });
+      const row = w.map((x) => x.replace('.', ',')).join(' '), sep = md.add.length > 1 ? '\n' : ' ', v = { ...s.v }; md.add.forEach((k) => { v[k] = ''; });
+      return this.setState({ [md.list]: (s[md.list].trimEnd() + sep + row).trimStart(), v, slot: md.add[0], fresh: true });
+    }
+    if (o.err) return;
+    const { hist, open, dark, menu, tab, mem, note, ...snap } = s, line = m === 'expr' ? this.val(s, 'ex') + ' =' : o.line, result = o.rows ? '[' + o.rows.map((r) => r.map((x) => typeof x === 'string' ? x : f(x, 4)).join(' ')).join('; ') + ']' : o.result;
+    this.setState({ ans: o.num, fresh: true, tab: 'hist', hist: [{ line, result, snap: { ...snap, mode: m, fresh: true } }, ...hist.filter((h) => h.line !== line || h.result !== result)].slice(0, 12) });
+  }
+  solve(s) {
+    const m = this.mode(s), g = (k) => { const v = this.val(s, k); need(v !== '', 'Preencha todos os valores'); need(isFinite(v), 'Complete o número'); return Number(v); };
+    try { return M[m].calc({ ...s, v: { ...V0, ...s.v } }, this.fnOf(s, m), g); } catch (e) { return { err: e.message, line: e.message, result: '—', steps: [], facts: [] }; }
+  }
+  resize(m, dr, dc) { this.setState((s) => { const [r, c] = s.dim[m]; return { dim: { ...s.dim, [m]: [Math.min(4, Math.max(1, r + dr)), Math.min(4, Math.max(1, c + dc))] }, slot: null, fresh: true }; }); }
+  renderVals() {
+    const s = this.state, m = this.mode(s), md = M[m], fn = this.fnOf(s, m), o = this.solve(s), bad = !!o.err, P = (x) => this.setState({ note: '', ...x });
+    const dark = s.dark ?? (this.props.tema === 'escuro'), canPanel = this.props.painel !== false, open = canPanel && (s.open ?? true), menu = s.menu ?? !!this.props.menu, c = THEME[dark ? 'escuro' : 'claro'];
+    const paint = (on) => ({ on, bg: on ? c.acc : c.key, fg: on ? c.on : c.text }), isX = m === 'expr', isMat = m === 'mat', cur = this.cur(s), names = this.names(s), pl = o.plot || {};
+    const K0 = (label, press, full, x) => ({ label, press, full: full || label, span: 1, size: '16px', weight: 500, bg: c.key, fg: c.text, off: false, op: 1, ...x }), n = (t) => K0(t, () => this.type(t), t, { size: '24px', weight: 700, bg: c.num }), dim = (x) => ({ off: x, op: x ? 0.4 : 1 });
+    const fns = md.fn.map(([k, label, full]) => ({ label, full, ...paint(!isX && k === fn), pick: isX ? () => this.type(k) : () => P({ ...(m === 'prob' ? { v: { ...s.v, ...near(k, D[k].par.map((_, i) => Number(this.val(s, k + i)))) } } : {}), fn: { ...s.fn, [m]: k }, slot: null, fresh: true, tab: s.tab === 'hist' || s.tab === 'vals' ? 'graf' : s.tab }) }));
+    if (m === 'prob') Object.keys(SIGN).forEach((k) => fns.push({ label: SIGN[k], full: { '<=': 'X até a', '<': 'X menor que a', '>=': 'X a partir de a', '>': 'X maior que a', in: 'X entre a e b' }[k], ...paint(k === s.op), pick: () => P({ op: k, inv: s.inv && (k === '<=' || k === '>'), slot: null, fresh: true }) }));
+    if (isMat) { const q = s.mat, z = s.dim[q]; fns.push({ label: 'Ver ' + (q === 'A' ? 'B' : 'A'), full: 'Editar a outra matriz', ...paint(false), pick: () => P({ mat: q === 'A' ? 'B' : 'A', slot: null, fresh: true }) }, ...[['+ lin', 1, 0], ['− lin', -1, 0], ['+ col', 0, 1], ['− col', 0, -1]].map(([l, a, b]) => ({ label: l, full: l + ' na matriz ' + q, ...paint(false), pick: () => this.resize(q, a, b) }))); }
+    const two = m === 'prob' ? [K0('1−P', () => P({ op: FLIP[s.op] }), 'Complemento', dim(s.op === 'in')), K0('P→x', () => P({ inv: !s.inv, op: s.inv ? s.op : s.op[0] === '>' ? '>' : '<=', slot: null, fresh: true }), 'Quantil', paint(s.inv))]
+      : [K0('MS', () => P({ mem: o.num }), 'Guardar o resultado na memória', dim(bad || !isFinite(o.num))), md.list ? K0('Tirar', () => P({ [md.list]: md.add.length > 1 ? s[md.list].trimEnd().split('\n').slice(0, -1).join('\n') : s[md.list].trimEnd().split(/\s+/).slice(0, -1).join(' ') }), 'Tirar o último valor', { size: '14px' }) : null].filter(Boolean);
+    const mr = K0('MR', () => { const t = String(+(+s.mem).toPrecision(9)); if (isX) this.edit((v) => v + t.replace(/e([+-]?\d+)/, '×10^$1').replace(/\+/g, '').replace(/-/g, '−').replace('.', ',')); else this.setState({ v: { ...s.v, [cur]: String(+(+s.mem).toPrecision(6)) }, slot: cur, fresh: true }); }, 'Usar o valor da memória', dim(s.mem === null));
+    if (two.length < 2) two.push(mr);
+    const tabs = [...(o.plot || (bad && !isX && m !== 'cont' && m !== 'ev') ? [['graf', 'Gráfico']] : []), ['passos', isX ? 'Detalhes' : 'Passo a passo'], md.list ? ['vals', 'Valores'] : ['hist', 'Histórico']], tab = tabs.some((t) => t[0] === s.tab) ? s.tab : tabs[0][0];
+    const rows = o.rows || [], N = names.length, res = o.result || '', show = (k) => { const v = this.val(s, k); return k === 'ex' ? v : v.replace('.', ',').replace(/-/g, '−'); };
+    const line = isX && !bad ? this.val(s, 'ex') + ' =' : s.note || o.line;
+    return {
+      c, open, canPanel, menu, width: open ? '800px' : '400px', title: m === 'prob' && s.inv ? 'Quantil' : md.title, mem: s.mem === null ? '' : 'M ' + f(s.mem, 5),
+      flipMenu: () => P({ menu: !menu }), flipTheme: () => P({ dark: !dark }), flipPanel: () => P({ open: !open }),
+      onKey: (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+        const x = isX && { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^', '(': '(', ')': ')', '!': '!', ';': ';' }[e.key];
+        if (/^\d$/.test(e.key)) this.type(e.key); else if (x) { e.preventDefault(); this.type(x); } else if (e.key === ',' || e.key === '.') { e.preventDefault(); this.type('.'); } else if (e.key === 'Backspace') { e.preventDefault(); this.back(); } else if (e.key === 'Escape') P({ menu: false });
+      },
+      line, lineColor: bad && !s.note ? (dark ? '#f38ba8' : '#b00d2f') : c.sub, result: res, resSize: Math.min(44, Math.floor(44 * 13.5 / Math.max(1, res.length))) + 'px',
+      isRows: rows.length > 0, isNum: !rows.length, rows: rows.map((r) => ({ cells: r.map((v) => ({ v: typeof v === 'string' ? v : f(v, rows[0].length > 3 ? 3 : 4) })) })), rowSize: rows.length > 3 || (rows[0] || []).length > 3 ? '15px' : '20px',
+      slotsLabel: isMat ? 'Matriz ' + s.mat : 'Valores', slotCols: 'repeat(' + (isMat ? s.dim[s.mat][1] : N > 5 ? Math.ceil(N / 2) : N) + ', minmax(0, 1fr))', slotH: isMat ? '44px' : '56px',
+      slots: names.map(([k, l]) => ({ label: l, aria: (l || 'Matriz ' + k[0] + ', linha ' + (+k[1] + 1) + ', coluna ' + (+k[2] + 1)) + ': ' + (show(k) || 'vazio'), value: show(k) || '–', on: k === cur, bar: k === cur ? c.acc : 'transparent', pick: () => P({ slot: k, fresh: true }) })),
+      fns, keys: [n('7'), n('8'), n('9'), K0('⌫', () => this.back(), 'Apagar', { size: '20px' }), K0('C', () => this.edit(() => ''), 'Limpar valor'), n('4'), n('5'), n('6'), ...two, n('1'), n('2'), n('3'), K0('←', () => this.move(-1), 'Valor anterior', { size: '20px', ...dim(N < 2) }), K0('→', () => this.move(1), 'Próximo valor', { size: '20px', ...dim(N < 2) }),
+        K0('±', () => isX ? this.type('−') : this.edit((v) => v[0] === '-' ? v.slice(1) : '-' + v, true), 'Trocar sinal', { size: '20px', bg: c.num }), n('0'), K0(',', () => this.type('.'), 'Vírgula', { size: '24px', weight: 700, bg: c.num }), K0(md.add ? 'Incluir' : '=', () => this.equals(o), md.add ? 'Incluir na lista' : 'Guardar no histórico', { span: 2, size: md.add ? '18px' : '24px', weight: 700, bg: c.acc, fg: c.on })],
+      modes: Object.keys(M).map((k) => ({ title: M[k].title, sub: M[k].sub, ...paint(k === m), sc: k === m ? c.on : c.sub, pick: () => P({ mode: k, menu: false, slot: null, fresh: true, tab: 'graf' }) })),
+      tabs: tabs.map(([k, label]) => ({ label, on: tab === k, fg: tab === k ? c.text : c.sub, bar: tab === k ? c.acc : 'transparent', pick: () => P({ tab: k }) })),
+      isPlot: tab === 'graf' && !!o.plot, isSteps: tab === 'passos' && o.steps.length > 0, isFacts: (tab === 'graf' || tab === 'passos') && o.facts.length > 0, isVals: tab === 'vals', isHist: tab === 'hist', plotLabel: 'Gráfico: ' + o.line,
+      rest: pl.rest || '', area: pl.area || '', curve: pl.curve || '', mark: pl.mark || '', dots: pl.dots || '', ticks: pl.ticks || [], steps: o.steps, facts: o.facts,
+      ph: md.ph || '', listText: md.list ? s[md.list] : '', onList: (e) => P({ [md.list || 'data']: e.target.value }),
+      hist: s.hist.map((h) => ({ ...h, load: () => P({ ...h.snap, tab: 'graf' }) })), noHist: !s.hist.length, hasHist: s.hist.length > 0, clearHist: () => P({ hist: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>

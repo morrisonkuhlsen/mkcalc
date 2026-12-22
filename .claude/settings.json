@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo build:*)", "Bash(cargo check:*)", "Bash(cargo clippy:*)", "Bash(cargo fmt:*)",
+      "Bash(cargo test:*)", "Bash(cargo tree:*)", "Bash(cargo doc:*)",
+      "Bash(./scripts/verificar.sh:*)", "Bash(./scripts/avancar.sh)",
+      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)"
+    ],
+    "deny": ["Edit(/referencia/**)", "Edit(/FASE)", "Edit(/nucleo/tests/referencia.rs)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger.py\"" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && cargo fmt --all 2>/dev/null || true" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/ao_parar.sh\"", "timeout": 300 }] }
+    ]
+  }
+}
